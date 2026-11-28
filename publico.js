@@ -2,18 +2,19 @@
 
 const main = document.querySelector('main');
 const bolsa = new Map();
+document.querySelector('#whatsapp-flotante').href=enlaceWhatsApp();
 const encabezado = (tag,titulo,detalle='') => `<header class="page-head"><span class="eyebrow">${tag}</span><h1>${titulo}</h1>${detalle?'<p>'+detalle+'</p>':''}</header>`;
 const pagina = contenido => `<div class="wrap section">${contenido}</div>`;
 const productoVisual = p => `<div class="product-visual ${p.tono}" aria-hidden="true"><div class="bottle ${p.id}"><span>${p.marca}</span></div></div>`;
 const contacto = (tipo,boton) => `<form class="stack" data-form="${tipo}"><label>Nombre completo<input name="nombre" type="text" autocomplete="name" required></label><label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label><label>Teléfono <small>(opcional)</small><input name="telefono" type="tel" autocomplete="tel"></label><button>${boton}</button></form>`;
 
 function inicio(){
-  return `<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow light">CDMX · ESTUDIO DE BELLEZA <span class="badge">Demo</span></span><h1>Tu estilo,<br>a tu <em>manera.</em></h1><p>Cabello y uñas para sentirte bien contigo. Encuentra tu servicio, elige quién te atiende y agenda en minutos.</p><div class="actions"><a class="button pink" href="#agendar">Agendar cita <span aria-hidden="true">↗</span></a><a class="button outline-light" href="#cotizar">Explorar cotizaciones</a></div></div><div class="hero-art"><img src="hero.svg" alt="Ilustración editorial de cabello ondulado en tonos rosa"><span>01 / ROLDAN SALONES</span></div></div></section>
+  return `<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow light">CDMX · ESTUDIO DE BELLEZA <span class="badge">Demo</span></span><h1>Tu estilo,<br>a tu <em>manera.</em></h1><p>Cabello y uñas para sentirte bien contigo. Encuentra tu servicio, elige quién te atiende y agenda en minutos.</p><div class="actions"><a class="button pink" href="#agendar">Agendar cita <span aria-hidden="true">↗</span></a><a class="button outline-light" href="#cotizar">Explorar cotizaciones</a></div></div><div class="hero-art"><img src="hero.svg" alt="Composición abstracta de seda y luz en rosa empolvado"><span>01 / ROLDAN SALONES</span></div></div></section>
   <div class="ticker"><div class="wrap"><span>✦ COLOR &amp; PEINADO</span><span>✦ UÑAS &amp; DISEÑO</span><span>✦ CUIDADO EN CASA</span></div></div>
   <section class="wrap section"><div class="section-head"><div><span class="eyebrow">LO QUE HACEMOS</span><h2>Un espacio para ti.</h2></div><a class="text-link" href="#agendar">Ver disponibilidad ↗</a></div><div class="cards">
-  <article class="card tile"><span class="tile-symbol">01</span><h3>Cabello</h3><p>Un corte fresco, un color nuevo o el cambio que llevas tiempo imaginando.</p><a class="text-link" href="#cotizar/cabello">Cotizar cabello ↗</a></article>
-  <article class="card tile"><span class="tile-symbol">02</span><h3>Uñas</h3><p>De un manicure en gel a un diseño personalizado con vista previa.</p><a class="text-link" href="#cotizar/unas">Cotizar uñas ↗</a></article>
-  <article class="card tile"><span class="tile-symbol">03</span><h3>Tienda</h3><p>Cuida tu cabello y tus uñas entre visitas con nuestra selección.</p><a class="text-link" href="#tienda">Ver productos ↗</a></article></div></section>${resenasInicio()}`;
+  <article class="card tile"><h3>Cabello</h3><p>Un corte fresco, un color nuevo o el cambio que llevas tiempo imaginando.</p><a class="text-link" href="#cotizar/cabello">Cotizar cabello ↗</a></article>
+  <article class="card tile"><h3>Uñas</h3><p>De un manicure en gel a un diseño personalizado con vista previa.</p><a class="text-link" href="#cotizar/unas">Cotizar uñas ↗</a></article>
+  <article class="card tile"><h3>Tienda</h3><p>Cuida tu cabello y tus uñas entre visitas con nuestra selección.</p><a class="text-link" href="#tienda">Ver productos ↗</a></article></div></section>${resenasInicio()}`;
 }
 function tienda(id){
   const p=productos.find(x=>x.id===id);
@@ -24,18 +25,18 @@ function carrito(pago){
   const lineas=productos.filter(p=>bolsa.has(p.id));
   if(!lineas.length) return pagina(encabezado('TIENDA','Tu bolsa','Todavía no has agregado productos.')+'<a class="button" href="#tienda">Explorar la tienda</a>');
   const subtotal=lineas.reduce((t,p)=>t+p.precio*bolsa.get(p.id),0), hoy=lineas.reduce((t,p)=>t+(p.anticipo||p.precio)*bolsa.get(p.id),0), saldo=subtotal-hoy;
-  return pagina(encabezado('TIENDA',pago?'Finalizar pedido':'Tu bolsa',pago?'Simulación: no ingreses datos bancarios ni hagas transferencias reales.':'Revisa tu selección antes de continuar.')+`<div class="detail-grid"><div class="card stack">${lineas.map(p=>`<div class="order-line"><div><strong>${p.nombre}</strong><br><small>${bolsa.get(p.id)} × ${dinero(p.precio)}${p.anticipo?` · Aparta con ${dinero(p.anticipo)} por unidad`:''}</small></div>${pago?'':`<button type="button" class="secondary compact" data-remove="${p.id}" aria-label="Quitar una unidad de ${p.nombre}">Quitar</button>`}</div>`).join('')}</div><div class="card stack"><div class="order-line"><span>Subtotal</span><strong>${dinero(subtotal)}</strong></div>${saldo?`<div class="order-line"><span>Saldo pendiente</span><strong>${dinero(saldo)}</strong></div>`:''}<div class="order-line"><span>Total a pagar hoy</span><strong>${dinero(hoy)}</strong></div>${pago?`<form class="stack" data-form="demo"><fieldset><legend>Método de pago</legend><label class="check"><input type="radio" name="pago" value="tarjeta" checked> Tarjeta de crédito o débito</label><label class="check"><input type="radio" name="pago" value="transferencia"> Transferencia bancaria</label></fieldset><p id="metodo" class="note">Pantalla de pago alojada por el proveedor (simulada). No se solicitan números de tarjeta.</p><button>Simular pago</button></form>`:'<a class="button" href="#pago">Continuar al pago</a>'}</div></div>`);
+  return pagina(encabezado('TIENDA',pago?'Finalizar pedido':'Tu bolsa',pago?'Simulación: no ingreses datos bancarios ni hagas transferencias reales.':'Revisa tu selección antes de continuar.')+`<div class="detail-grid"><div class="card stack">${lineas.map(p=>`<div class="order-line"><div><strong>${p.nombre}</strong><br><small>${bolsa.get(p.id)} × ${dinero(p.precio)}${p.anticipo?` · Aparta con ${dinero(p.anticipo)} por unidad`:''}</small></div>${pago?'':`<button type="button" class="secondary compact" data-remove="${p.id}" aria-label="Quitar una unidad de ${p.nombre}">Quitar</button>`}</div>`).join('')}</div><div class="card stack"><div class="order-line"><span>Subtotal</span><strong>${dinero(subtotal)}</strong></div>${saldo?`<div class="order-line"><span>Saldo pendiente</span><strong>${dinero(saldo)}</strong></div>`:''}<div class="order-line"><span>Total a pagar hoy</span><strong>${dinero(hoy)}</strong></div>${pago?`<form class="stack" data-form="demo"><fieldset><legend>Método de pago</legend><label class="check"><input type="radio" name="pago" value="tarjeta" checked> Tarjeta de crédito o débito</label><label class="check"><input type="radio" name="pago" value="transferencia"> Transferencia bancaria</label></fieldset><p id="metodo" class="note">Pantalla de pago alojada por el proveedor (simulada). No se solicitan números de tarjeta.</p>${cfdiDisponible()?'<label class="check"><input type="checkbox" name="cfdi"> Solicitar factura CFDI (muestra)</label>':''}<button>Simular pago</button></form>`:'<a class="button" href="#pago">Continuar al pago</a>'}</div></div>`);
 }
 function sesion(registro){
-  return pagina(encabezado('TU CUENTA',registro?'Crear cuenta':'Inicia sesión','Demostración sin autenticación. No uses tu contraseña real.')+`<div class="card narrow stack"><form class="stack" data-form="demo">${registro?'<label>Nombre<input autocomplete="name" required></label>':''}<label>Correo electrónico<input type="email" autocomplete="email" required></label><label>Contraseña de muestra<input type="password" autocomplete="${registro?'new-password':'current-password'}" required></label><button>${registro?'Crear cuenta':'Ingresar'}</button></form><a class="text-link" href="#${registro?'sesion':'registro'}">${registro?'Ya tengo cuenta':'Crear una cuenta'} ↗</a><a href="admin/#acceso-estilista">Acceso para estilistas (demo)</a></div>`);
+  return pagina(encabezado('TU CUENTA',registro?'Crear cuenta':'Inicia sesión','Demostración sin autenticación. No uses tu contraseña real.')+`<div class="card narrow stack"><form class="stack" data-form="demo">${registro?'<label>Nombre<input autocomplete="name" required></label>':''}<label>Correo electrónico<input type="email" autocomplete="email" required></label><label>Contraseña de muestra<input type="password" autocomplete="${registro?'new-password':'current-password'}" ${registro?'minlength="10" pattern="(?=.*[a-zA-Z])(?=.*[0-9]).{10,}" title="Mínimo 10 caracteres con letras y números"':''} required></label>${registro?'<small>Usa al menos 10 caracteres, con letras y números. No escribas una contraseña real.</small>':''}<button>${registro?'Crear cuenta':'Ingresar'}</button></form><a class="text-link" href="#${registro?'sesion':'registro'}">${registro?'Ya tengo cuenta':'Crear una cuenta'} ↗</a><a href="admin/#acceso-estilista">Acceso para estilistas (demo)</a></div>`);
 }
 function misCitas(){
-  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+notaSinConexion()+`<div class="detail-grid"><article class="card stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>${resumenCitaDemo()}</p>${navigator.onLine?accionesCita():''}<a class="text-link" href="#recordatorio">Ver recordatorio de 24 horas ↗</a></article><div class="stack">${tarjetaLealtad()}<a class="text-link" href="#lealtad">Ver niveles y beneficios ↗</a></div></div>`);
+  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+notaSinConexion()+`<div class="detail-grid"><article class="card stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>${resumenCitaDemo()}</p>${navigator.onLine?accionesCita():''}<a class="text-link" href="#recordatorio">Ver recordatorio de 24 horas ↗</a><a class="text-link" href="#encuesta">Contar cómo me fue en una visita ↗</a></article><div class="stack">${tarjetaLealtad()}<a class="text-link" href="#lealtad">Ver niveles y beneficios ↗</a></div></div>`);
 }
 function render({enfocar=false}={}){
   const [ruta,id]=location.hash.slice(1).split('/');
   const vistas={'tienda':()=>tienda(id),'carrito':()=>carrito(false),'pago':()=>carrito(true),'sesion':()=>sesion(false),'registro':()=>sesion(true),'mis-citas':misCitas,'agendar':()=>agendar(id),'cotizar':()=>cotizar(id),
-    recordatorio,confirmar:()=>gestionarCita(ruta),reprogramar:()=>gestionarCita(ruta),cancelar:()=>gestionarCita(ruta),lealtad,galeria:()=>galeria(id)};
+    contacto:contactoPublico,espera:listaEspera,encuesta,recordatorio,confirmar:()=>gestionarCita(ruta),reprogramar:()=>gestionarCita(ruta),cancelar:()=>gestionarCita(ruta),lealtad,galeria:()=>galeria(id)};
   main.innerHTML=(Object.hasOwn(vistas,ruta)?vistas[ruta]:inicio)();
   document.querySelector('#bolsa').textContent='Bolsa'+(bolsa.size?' ('+[...bolsa.values()].reduce((a,b)=>a+b,0)+')':'');
   document.querySelectorAll('.topbar nav a').forEach(a=>{if(a.hash==='#'+ruta)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -69,11 +70,16 @@ document.addEventListener('click', e=>{
   else if(b.dataset.paso) pasoCita(b.dataset.paso,b.value);
   if(b.dataset.gestion) avanzarGestion(b.dataset.gestion);
   if(b.hasAttribute('data-cot-atras')) retrocederCotizacion();
+  if(b.hasAttribute('data-editar-cot')) editarCotizacion(Number(b.dataset.editarCot));
+  if(b.hasAttribute('data-personalizar')) personalizarEstimado();
 });
 document.addEventListener('submit', e=>{
   const f=e.target;if(!f.dataset.form)return;e.preventDefault();
   if(f.dataset.form==='reserva') reservar(f);
   else if(f.dataset.form==='cotizacion') avanzarCotizacion(f);
+  else if(f.dataset.form==='personal') abrirCotizacionPersonal(f);
+  else if(f.dataset.form==='encuesta') enviarEncuesta(f);
+  else if(f.dataset.form==='espera'&&navigator.onLine){f.reset();aviso('Inscripción de muestra. Si se liberara un horario, recibirías un aviso. No se envió nada.');}
   else aviso();
 });
 document.addEventListener('change',e=>{
@@ -85,6 +91,7 @@ window.addEventListener('hashchange',()=>{
   if(ruta.split('/')[0]==='agendar') reiniciarCita();
   gestion={};
   prepararCotizacion(ruta.split('/')[1]);
+  if(ruta!=='cotizar/personalizada')solicitudPersonal='';
   aviso('');render({enfocar:true});
 });
 prepararCotizacion(location.hash.slice(1).split('/')[1]);

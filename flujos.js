@@ -3,23 +3,6 @@
 let reserva={paso:0}, cot={tipo:null,paso:0,respuestas:{},foto:null,color:'#b63577',puntos:[],lectura:0};
 const diasCita=Array.from({length:14},(_,i)=>fechaAux(i));
 const pasosCita=['Servicio','Estilista','Día','Horario','Tus datos','Confirmación'];
-const preguntas={
-  cabello:[
-    ['largo','¿Qué largo tiene tu cabello?',['Corto','Medio','Largo','Muy largo']],
-    ['servicio','¿Qué servicio buscas?',['Tinte','Mechas','Balayage','Decoloración']],
-    ['actual','¿Cuál es tu color actual?',['Negro','Castaño','Rubio','Canoso','Otro']],
-    ['deseado','¿Qué color te gustaría?',null],
-    ['tratamientos','¿Te hiciste algún tratamiento recientemente?',['Ninguno','Tinte','Decoloración','Alisado u otro']]
-  ],
-  unas:[
-    ['tipo','¿Qué tipo de uñas prefieres?',['Acrílico','Gel','Semipermanente']],
-    ['largo','¿Qué largo te gustaría?',['Corto','Medio','Largo']],
-    ['forma','¿Qué forma prefieres?',['Cuadrada','Almendra','Ovalada','Coffin']],
-    ['decoracion','¿Qué decoración te gustaría?',['Lisa','Francés','Brillo','Diseño personalizado']],
-    ['color','¿Qué color quieres probar?',null]
-  ]
-};
-
 function reiniciarCita(){reserva={paso:0};}
 function opcionesCita(paso,opciones){
   return `<div class="choice-grid">${opciones.map(([valor,nombre,detalle])=>`<button class="choice" data-paso="${paso}" value="${valor}"><strong>${nombre}</strong>${detalle?`<small>${detalle}</small>`:''}<span aria-hidden="true">→</span></button>`).join('')}</div>`;
@@ -37,6 +20,8 @@ function agendar(id){
   if(paso===3)cuerpo=opcionesCita('hora',horasLibres(e,s,d).map(hora=>[hora,hora+' h','']));
   if(paso===4)cuerpo=contacto('reserva','Ver confirmación de muestra →');
   if(paso===5)cuerpo=`<div class="note">Cita de muestra. No se guardó ni se enviaron correos.</div><article class="card email stack"><span class="eyebrow">VISTA PREVIA DEL CORREO</span><p><strong>Para:</strong> ${escapar(datos.correo)}<br><strong>Copia para:</strong> ${e.nombre} · ${e.email}<br><strong>Asunto:</strong> Confirmación de cita · Roldan Salones</p><h2>¡Gracias, ${escapar(datos.nombre)}!</h2><dl><dt>Servicio</dt><dd>${s.nombre}</dd><dt>Estilista</dt><dd>${e.nombre}</dd><dt>Fecha y hora</dt><dd>${fechaTexto(d)} · ${h} h</dd><dt>Duración estimada</dt><dd>${s.minutos} minutos</dd><dt>Dirección</dt><dd>Av. Jardín Rosa 124, Col. Del Valle, CDMX (de muestra)</dd></dl></article><a class="button" href="#inicio">Volver al inicio</a>`;
+  if(paso>=1&&paso<=3)cuerpo+=(cuerpo.includes('data-paso=')?'':'<p class="note">No hay horarios en este momento.</p>')+'<a class="button secondary" href="#espera">No encuentro horario · Lista de espera</a>';
+  if(paso===5)cuerpo+=accionesConfirmacion({s,e,d,h});
   const resumen=[s?.nombre,e?.nombre,d&&fechaTexto(d),h&&h+' h'].filter(Boolean).join(' · ');
   return pagina(`<div class="flow"><p class="eyebrow">AGENDA EN LÍNEA · PASO ${paso+1} DE 6 · ${pasosCita[paso]}</p><progress max="6" value="${paso+1}" aria-label="Progreso de la cita"></progress>${encabezado('RESERVA DE MUESTRA',titulos[paso],resumen)}<div class="stack">${cuerpo}</div>${paso>0&&paso<5?'<button class="secondary back" data-paso="atras">← Regresar</button>':''}</div>`);
 }
@@ -63,45 +48,6 @@ function reservar(f){
   reserva.paso=5;
   render({enfocar:true});
 }
-function prepararCotizacion(tipo){
-  cot={tipo:Object.hasOwn(preguntas,tipo)?tipo:null,paso:0,respuestas:{},foto:null,color:'#b63577',puntos:[],lectura:0};
-}
-function rango(tipo,r){
-  if(tipo==='cabello'){
-    const base={Tinte:550,Mechas:900,Balayage:1300,Decoloración:1100}[r.servicio]+['Corto','Medio','Largo','Muy largo'].indexOf(r.largo)*180+(r.tratamientos==='Ninguno'?0:200);
-    return [base,base+450];
-  }
-  const base={Acrílico:460,Gel:390,Semipermanente:280}[r.tipo]+['Corto','Medio','Largo'].indexOf(r.largo)*70+['Lisa','Francés','Brillo','Diseño personalizado'].indexOf(r.decoracion)*90;
-  return [base,base+230];
-}
-function cotizar(tipo){
-  if(!Object.hasOwn(preguntas,tipo))return pagina(encabezado('PRECIO ORIENTATIVO','Cotiza tu próximo look','Responde unas preguntas para ver un precio estimado. No se envía información.')+`<div class="cards"><article class="card tile"><span class="tile-symbol">01</span><h2>Cabello</h2><p>Color, mechas, balayage y decoloración.</p><a class="button" href="#cotizar/cabello">Cotizar cabello</a></article><article class="card tile"><span class="tile-symbol">02</span><h2>Uñas</h2><p>Elige material, forma y decoración. Prueba un color sobre una foto.</p><a class="button" href="#cotizar/unas">Cotizar uñas</a></article></div>`);
-  const pasos=preguntas[tipo], {paso,respuestas,foto,color}=cot, unas=tipo==='unas';
-  const campo=paso<pasos.length?pasos[paso]:null;
-  let cuerpo,titulo;
-  if(campo){
-    const [clave,texto,valores]=campo; titulo=texto;
-    cuerpo=`<form class="stack" data-form="cotizacion">${valores?`<div class="choice-grid">${valores.map(v=>`<label class="choice"><input type="radio" name="respuesta" value="${v}" ${v===respuestas[clave]?'checked':''} required> <strong>${v}</strong></label>`).join('')}</div>`:`<label>${unas?'Color de esmalte':'Describe el color deseado'}<input name="respuesta" type="${unas?'color':'text'}" value="${escapar(respuestas[clave]??(unas?color:''))}" required></label>`}<button>Continuar →</button></form>`;
-  }else if(paso===pasos.length){
-    titulo=unas?'Prueba el color sobre tu foto':'Agrega una foto de referencia';
-    cuerpo=`<form class="stack" data-form="cotizacion">${selectorFoto('foto-cot',unas?'Foto de tu mano o de referencia (opcional)':'Foto de referencia (opcional)')}<p class="note">La foto se queda en esta pestaña. No se guarda ni se sube.</p>${unas?`<label>Ajustar color<input id="tono-cot" type="color" value="${color}"></label><div class="card canvas-card"><p id="lienzo-ayuda">Sube una foto o prueba con la ilustración. Toca una uña o coloca la marca con el teclado; el resultado es aproximado.</p><canvas id="lienzo" width="520" height="300" tabindex="0" aria-label="Vista previa de esmalte" aria-describedby="lienzo-ayuda"></canvas><button id="limpiar-lienzo" class="secondary" type="button">Limpiar marcas</button></div>`:`<img id="foto-previa" class="preview" ${foto?'src="'+foto.src+'"':'hidden'} alt="Foto de referencia seleccionada">`}<button>Ver estimado →</button></form>`;
-  }else{
-    const [desde,hasta]=rango(tipo,respuestas);
-    titulo='Tu estimado';
-    cuerpo=`<article class="card stack"><span class="eyebrow">PRECIO ORIENTATIVO · MXN</span><p class="quote-price">${dinero(desde)}–${dinero(hasta)}</p><p>El precio final depende de la valoración en el salón y el diseño elegido. No se envió ninguna solicitud.</p>${unas?`<div class="card canvas-card"><canvas id="lienzo" width="520" height="300" aria-label="Vista previa orientativa del diseño"></canvas></div>`:''}<a class="button" href="#agendar/${unas?(respuestas.tipo==='Acrílico'?'acrilico':'manicure'):'color'}">Ver disponibilidad y agendar</a></article>`;
-  }
-  return pagina(`<div class="flow"><a class="crumb" href="#cotizar">← Cotizaciones</a><p class="eyebrow">${unas?'UÑAS':'CABELLO'} · PASO ${paso+1} DE ${pasos.length+2}</p><progress value="${paso+1}" max="${pasos.length+2}" aria-label="Progreso de cotización"></progress>${encabezado('COTIZACIÓN DE MUESTRA',titulo)}${cuerpo}${paso?'<button class="secondary back" data-cot-atras>← Regresar</button>':''}</div>`);
-}
-function avanzarCotizacion(form){
-  const campo=preguntas[cot.tipo][cot.paso];
-  if(campo){
-    const respuesta=new FormData(form).get('respuesta');
-    cot.respuestas[campo[0]]=respuesta;
-    if(campo[0]==='color')cot.color=respuesta;
-  }
-  cot.paso++;render({enfocar:true});
-}
-function retrocederCotizacion(){cot.paso--;render({enfocar:true});}
 const marcasBase=[[178,103],[229,71],[277,63],[320,86],[366,136]];
 function dibujarLienzo(){
   const cv=document.querySelector('#lienzo');if(!cv)return;
@@ -122,11 +68,13 @@ function dibujarLienzo(){
     const largo=r.largo==='Largo'?21:r.largo==='Medio'?17:13, forma=r.forma;
     ctx.beginPath();
     if(forma==='Cuadrada')ctx.rect(-11,-largo,22,largo*2);
+    else if(forma==='Squoval')ctx.roundRect(-11,-largo,22,largo*2,5);
+    else if(forma==='Stiletto'){ctx.moveTo(0,-largo);ctx.quadraticCurveTo(12,-2,10,largo);ctx.lineTo(-10,largo);ctx.quadraticCurveTo(-12,-2,0,-largo);}
     else if(forma==='Coffin'){ctx.moveTo(-8,-largo);ctx.lineTo(8,-largo);ctx.lineTo(12,largo);ctx.lineTo(-12,largo);ctx.closePath();}
     else ctx.ellipse(0,0,forma==='Almendra'?9:11,largo,forma==='Almendra'?.12:0,0,Math.PI*2);
     ctx.fillStyle=cot.color;ctx.globalAlpha=r.tipo==='Semipermanente'?.65:.87;ctx.fill();ctx.clip();ctx.globalAlpha=1;
-    if(r.decoracion==='Francés'){ctx.fillStyle='#fff6fa';ctx.fillRect(-12,-largo,24,6);}
-    else if(r.decoracion==='Brillo'||r.decoracion==='Diseño personalizado'){
+    if(['Francés','Baby boomer'].includes(r.decoracion)){ctx.fillStyle='#fff6fa';ctx.fillRect(-12,-largo,24,6);}
+    else if(['Brillo','Diseño personalizado','Piedras','Stickers','3D','Encapsulado'].includes(r.decoracion)){
       ctx.fillStyle='#ffe9c5'; for(const [dx,dy] of [[-4,-4],[4,4],[0,10],[5,-9]]){ctx.beginPath();ctx.arc(dx,dy,1.6,0,Math.PI*2);ctx.fill();}
     }
     ctx.restore();

@@ -44,7 +44,7 @@ const clientas = [
   {id:'gabriela',nombre:'Gabriela L.',puntos:142,formula:'Castaño nivel 5, reflejo neutro.',notas:'Prefiere tonos cálidos y citas por la mañana.',historial:[['2026-10-17','Coloración de cabello','Norma'],['2026-09-04','Corte y peinado','Norma']]},
   {id:'sofia',nombre:'Sofía M.',puntos:84,formula:'Sin fórmula registrada.',notas:'Prefiere rosa suave y forma almendra.',historial:[['2026-10-21','Manicure en gel','Kary'],['2026-09-30','Uñas acrílicas','Kary']]},
   {id:'paola',nombre:'Paola C.',puntos:63,formula:'Rubio oscuro, reflejo dorado.',notas:'Busca un acabado de bajo mantenimiento.',historial:[['2026-10-25','Coloración de cabello','Marisol']]}
-];
+].map((c,i)=>({...c,email:c.id+'@example.com',telefono:'+52 55 0100 01'+String(i+10)}));
 const nivelesLealtad = [
   {nombre:'Esencial',meta:0,recompensa:'Tarjeta digital y acceso al programa.'},
   {nombre:'Brillo',meta:60,recompensa:'Detalle de cuidado en tu próxima visita.'},

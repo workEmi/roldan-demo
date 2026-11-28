@@ -2,20 +2,19 @@
 
 function clientes(id){
   const c=clientas.find(x=>x.id===id);
-  if(!c)return titulo('Clientes','Consulta citas, compras, notas y puntos en cada ficha.')+caja('Directorio',
-    tabla(['Clienta','Lealtad','Acción'],clientas.map(p=>[p.nombre,p.puntos+' puntos',enlace('clientes/'+p.id,'Ver ficha ↗')])));
+  if(!c)return titulo('Clientes','Busca por nombre, teléfono o correo y abre la ficha de cada clienta.')+
+    `<section class="card stack"><form class="filters filtros-listado" role="search" id="filtros-clientas"><label>Buscar clienta<input name="busqueda" type="search" placeholder="Nombre, teléfono o correo"></label></form><div id="resultados-clientas">${resultadosClientas()}</div></section>`;
   return enlace('clientes','← Volver a clientes')+titulo('Ficha: '+c.nombre,'Perfil de muestra para recepción.')+
-    `<div class="board">${caja('Notas y fórmula',`<div class="stack"><p><strong>Fórmula de tinte:</strong> ${c.formula}</p><p><strong>Notas:</strong> ${c.notas}</p></div>`)}${caja('Lealtad',`<p><strong>${c.puntos} puntos</strong> · Nivel ${[...nivelesLealtad].reverse().find(n=>c.puntos>=n.meta).nombre}</p>`,enlace('lealtad','Ajustes ↗'))}</div><div class="stack">${caja('Historial de citas',tabla(['Fecha','Servicio','Estilista'],c.historial))}${caja('Compras',tabla(['Pedido','Total','Estado'],pedidos.filter(p=>p.cliente===c.nombre).map(p=>[p.id,dinero(p.total),p.estado])))}</div>`;
+    `<div class="board">${caja('Notas y fórmula',`<div class="stack"><p><strong>Fórmula de tinte:</strong> ${c.formula}</p><p><strong>Notas:</strong> ${c.notas}</p></div>`)}${caja('Lealtad',`<p><strong>${c.puntos} puntos</strong> · Nivel ${[...nivelesLealtad].reverse().find(n=>c.puntos>=n.meta).nombre}</p>`,puedeAbrir(sesionAdmin(),'lealtad')?enlace('lealtad','Ajustes ↗'):'')}</div><div class="stack">${caja('Historial de citas',tabla(['Fecha','Servicio','Estilista'],c.historial))}${caja('Compras',tabla(['Pedido','Total','Estado'],pedidos.filter(p=>p.cliente===c.nombre).map(p=>[p.id,dinero(p.total),p.estado])))}</div>`;
 }
 function lealtadAdmin(){
   return titulo('Programa de lealtad','Configura las reglas y recompensas de muestra.')+
     form(input('Pesos por punto (MXN)','pesos-punto','number',20,'min="1" required')+
       nivelesLealtad.map((n,i)=>`<fieldset><legend>${n.nombre}</legend><div class="form-row">${input('Puntos requeridos','meta-'+i,'number',n.meta,'min="0" required')}${input('Recompensa','recompensa-'+i,'text',n.recompensa,'required')}</div></fieldset>`).join(''));
 }
-const moderacion=new Map(resenas.map(r=>[r.id,r.estado]));
 function resenasAdmin(){
-  return titulo('Moderación de reseñas','Aprueba u oculta reseñas de ejemplo. Los cambios no se publican ni se guardan.')+
-    `<div class="cards">${resenas.map(r=>`<article class="card stack"><span class="status">${moderacion.get(r.id)}</span><h3>${r.nombre}</h3><p><span class="review-stars" aria-label="${r.estrellas} de 5 estrellas">${'★'.repeat(r.estrellas)}</span> · ${r.servicio}</p><p>${r.texto}</p><div class="actions"><button class="compact" data-resena="${r.id}" value="Publicada" ${moderacion.get(r.id)==='Publicada'?'disabled':''}>Aprobar</button><button class="secondary compact" data-resena="${r.id}" value="Oculta" ${moderacion.get(r.id)==='Oculta'?'disabled':''}>Ocultar</button></div></article>`).join('')}</div>`;
+  return titulo('Moderación de reseñas','Aprueba u oculta reseñas de ejemplo. Los cambios de muestra solo se ven en esta pestaña.')+
+    `<div class="cards">${resenasDemo().map(r=>`<article class="card stack"><span class="status">${estadoResena(r)}</span><h3>${r.nombre}</h3><p><span class="review-stars" aria-label="${r.estrellas} de 5 estrellas">${'★'.repeat(r.estrellas)}</span> · ${r.servicio}</p><p>${escapar(r.texto)}</p><div class="actions"><button class="compact" data-resena="${r.id}" value="Publicada" ${estadoResena(r)==='Publicada'?'disabled':''}>Aprobar</button><button class="secondary compact" data-resena="${r.id}" value="Oculta" ${estadoResena(r)==='Oculta'?'disabled':''}>Ocultar</button></div></article>`).join('')}</div>`;
 }
 const cifras=[
   {nombre:'Kary',servicios:18,ventas:8520,comision:1704},
