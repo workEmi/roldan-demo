@@ -1,0 +1,47 @@
+.admin-shell{min-height:100vh;display:grid;grid-template-columns:226px minmax(0,1fr)}
+.sidebar{background:var(--ink);color:#fff;padding:1.2rem 1rem;display:flex;flex-direction:column;align-items:start;gap:1.15rem}
+.sidebar .brand{width:146px}
+.sidebar nav{display:grid;gap:.18rem;width:100%}
+.sidebar nav a,.exit{font-size:.9rem;text-decoration:none;color:#f4e5ef;padding:.45rem .55rem;border-radius:6px}
+.sidebar nav a:hover,.sidebar nav a[aria-current]{color:#fae5f4;background:#54324b}
+.exit{color:#f8bddf}
+.desk-top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:.65rem clamp(1rem,3vw,2.7rem)}
+.desk-main{padding:clamp(1rem,3vw,2.7rem);max-width:1430px;margin-inline:auto}
+.admin-title{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.35rem}
+.admin-title .page-head{margin:0}
+.admin-title h1{font-size:clamp(2.5rem,5.5vw,4.3rem)}
+.admin-title>.button{flex:none}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin-bottom:1.15rem}
+.metric{display:grid;gap:.25rem}
+.metric span,.metric small{color:var(--muted)}
+.metric strong{font:clamp(1.55rem,3vw,2.6rem) var(--serif);color:var(--accent)}
+.board{display:grid;grid-template-columns:1.45fr 1fr;gap:1rem;margin-bottom:1rem}
+.panel-title{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.45rem;margin-bottom:.75rem}
+.panel-title>h2{font-size:clamp(1.55rem,3vw,2.1rem)}
+.table-scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.89rem}
+td,th{padding:.7rem .45rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:.74rem;letter-spacing:.04em;text-transform:uppercase}
+td:first-child{font-weight:700}
+td .actions{min-width:max-content}
+.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.admin-form{max-width:750px}
+.filters{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+.calendar-card{padding:.8rem;overflow:hidden}
+.calendar table{min-width:660px;table-layout:fixed}
+.calendar table.day{min-width:240px}
+.calendar th,.calendar td{border-right:1px solid var(--line);height:46px}
+.calendar th:first-child{width:63px}
+.calendar td{vertical-align:top}
+.calendar td:first-child{color:var(--muted);font-size:.78rem}
+.calendar th,.calendar td{padding:.36rem}
+.calendar .booked,.calendar .lunch,.calendar .closed{display:block;border-radius:5px;padding:.23rem .35rem;font-size:.76rem;overflow-wrap:anywhere}
+.calendar .booked{background:#edcbe0;color:#5b2246}
+.calendar .lunch,.calendar .closed{background:#f4edf1;color:#655260}
+.calendar .selected{background:#fefaFC}
+.panel-list>div{padding:.55rem 0;border-bottom:1px solid var(--line)}
+details summary{cursor:pointer;font-weight:700}
+.offline{background:#f4e7c9;color:#57400b}
+@media(max-width:1040px){.board{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){.admin-shell{grid-template-columns:minmax(0,1fr)}.sidebar{padding:.75rem 1rem;gap:.5rem}.sidebar .brand{width:115px}.sidebar nav{display:flex;flex-wrap:wrap}.sidebar nav a,.exit{padding:.38rem .46rem}.admin-title{align-items:start;flex-direction:column}}
+@media(max-width:400px){.metrics,.form-row{grid-template-columns:minmax(0,1fr)}}

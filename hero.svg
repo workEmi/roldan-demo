@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 630" role="img" aria-labelledby="t">
+<title id="t">Ilustración editorial de un perfil con ondas de cabello en tonos ciruela y rosa</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#492943"/><stop offset="1" stop-color="#1a111e"/></linearGradient>
+ <linearGradient id="hair" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#2b192f"/><stop offset=".46" stop-color="#522848"/><stop offset=".7" stop-color="#1c1021"/><stop offset="1" stop-color="#9f4d74"/></linearGradient>
+ <linearGradient id="skin" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f2c0ac"/><stop offset="1" stop-color="#a7586d"/></linearGradient>
+ <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1h1" stroke="#ffd3ed" opacity=".24"/></pattern>
+</defs>
+<path fill="url(#bg)" d="M0 0h660v630H0z"/><path fill="url(#dots)" d="M0 0h660v630H0z"/>
+<circle cx="374" cy="299" r="248" fill="none" stroke="#eaa5ca" opacity=".42"/><circle cx="374" cy="299" r="264" fill="none" stroke="#eaa5ca" opacity=".18"/>
+<path d="M570 630c27-154 8-258-37-348 2-165-46-232-160-238-150-9-234 105-225 236 8 134-95 186-82 350z" fill="url(#hair)"/>
+<path d="M552 630c-41-84-67-114-146-146l-38-19-10-80-110 7 4 75c-11 43-38 48-90 81l-59 82" fill="url(#skin)"/>
+<path d="M226 194c21-67 101-90 173-66 45 15 72 45 74 94l2 38 25 45q3 8-9 14l-22 5 7 18-13 9 7 11-13 16c7 29-5 49-40 44l-46-9c-40-5-80-34-112-74-32-41-52-92-33-145z" fill="url(#skin)"/>
+<path d="M446 272q17 8 28 3m-35-19q18-4 34 1" fill="none" stroke="#563144" stroke-width="3" stroke-linecap="round"/>
+<path d="M465 346l-26 4 28 11 5-10z" fill="#8b395c"/>
+<path d="M418 183c-54 15-75 57-93 107-25 74-36 158-137 210-43 22-62 69-65 130H54c-13-89 8-155 47-216 44-71 45-117 54-188 12-98 69-155 160-171 126-23 219 38 215 164-34-32-69-51-112-36z" fill="url(#hair)"/>
+<g fill="none" stroke-linecap="round">
+ <path d="M509 195c-41-103-222-89-291 34-46 85-27 173-111 255-43 44-49 105-40 144M513 205c-92-88-179-38-222 55-39 84-21 155-112 228-45 36-64 83-59 139M484 139c-142-111-284 23-297 154-11 110-81 137-103 218m456-269c13 116-18 190 33 320m-39-212c-11 103 48 172 50 275" stroke="#b76f98" stroke-opacity=".55" stroke-width="2"/>
+ <path d="M514 189C420 39 206 105 182 280c-16 114-60 150-94 204-32 49-46 100-34 146M497 186c-107-89-211-23-247 86-33 101-16 125-99 202-47 43-60 102-60 156M265 468c-58 68-105 47-117 162" stroke="#edb4d3" stroke-opacity=".5" stroke-width="1.25"/>
+ <path d="M359 363c22 1 24 41 5 54-25 13-36-29-22-44" stroke="#ffe1ab" stroke-width="3"/>
+</g>
+<path d="M551 83h40m-20-20v40m-478 8h24m-12-12v24m480 309h24m-12-12v24" stroke="#ffd0e8" opacity=".75"/>
+</svg>
