@@ -74,8 +74,12 @@ function recibidas(){
     ['C-15','Uñas','Gel, almendra, personalizado',dinero(660)+'–'+dinero(890),estatus('Revisada'),boton('Ver referencia','secondary compact')]
   ]));
 }
+function configurarEstilo(){
+  const {predeterminado,permitir}=estiloSitio();
+  return `<form class="card stack admin-form" data-form="estilo-sitio"><h2>Estilo del sitio</h2>${selector('Estilo predeterminado','predeterminado',Object.entries(nombresTemas),predeterminado)}${check('Permitir que las clientas elijan estilo','permitir',permitir)}<p class="note">En la demo solo afecta este navegador. Los enlaces de vista previa con ?tema= siguen funcionando.</p><button>Guardar estilo del sitio</button></form>`;
+}
 function configurar(){
-  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo()+caja('CFDI 4.0','<p>Timbrado real opcional mediante un PAC autorizado. Los folios pueden tener un costo variable. No se conecta al SAT en la demo.</p>',enlace('facturas','Ver facturas ↗'));
+  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo()+caja('CFDI 4.0','<p>Timbrado real opcional mediante un PAC autorizado. Los folios pueden tener un costo variable. No se conecta al SAT en la demo.</p>',enlace('facturas','Ver facturas ↗'))+configurarEstilo();
 }
 const vistas={
   inicio:dashboard,citas:id=>agenda(sesionAdmin(),id),calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,stock:stockTotal,
@@ -148,6 +152,11 @@ document.addEventListener('submit',e=>{
   if(!f.dataset.form)return;e.preventDefault();
   if(f.dataset.form==='ingreso'){ingresarPanel(f);return;}
   if(!sesionAdmin())return;
+  if(f.dataset.form==='estilo-sitio'){
+    if(!puedeAbrir(sesionAdmin(),'configuracion'))return;
+    aviso(cambiarEstiloSitio(f.elements.predeterminado.value,f.elements.permitir.checked)?'Estilo del sitio guardado en este navegador.':'No se pudo guardar el estilo en este navegador.');
+    return;
+  }
   if(f.elements.cfdi&&puedeAbrir(sesionAdmin(),'configuracion'))guardarPestana('cfdi',f.elements.cfdi.checked);
   if(f.dataset.form==='factura'){emitirFactura(f,true);return;}
   if(f.dataset.form==='cancelar-factura'){cancelarFactura(f);return;}
