@@ -25,6 +25,7 @@ function opcionesCita(paso,opciones){
   return `<div class="choice-grid">${opciones.map(([valor,nombre,detalle])=>`<button class="choice" data-paso="${paso}" value="${valor}"><strong>${nombre}</strong>${detalle?`<small>${detalle}</small>`:''}<span aria-hidden="true">→</span></button>`).join('')}</div>`;
 }
 function agendar(id){
+  if(!navigator.onLine)return pagina(encabezado('RESERVA DE MUESTRA','Agendar cita')+notaSinConexion()+'<a class="button" href="#mis-citas">Ver mis citas</a>');
   const sugerido=servicios.find(s=>s.id===id);
   if(sugerido && reserva.s?.id!==sugerido.id) reserva={paso:1,s:sugerido};
   const {paso,s,e,d,h,datos}=reserva;
@@ -57,6 +58,7 @@ function pasoCita(accion,valor){
   render({enfocar:true});
 }
 function reservar(f){
+  if(!navigator.onLine){render({enfocar:true});return;}
   reserva.datos=Object.fromEntries(new FormData(f));
   reserva.paso=5;
   render({enfocar:true});

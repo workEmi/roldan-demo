@@ -41,7 +41,11 @@ td .actions{min-width:max-content}
 .calendar .selected{background:#fefaFC}
 .panel-list>div{padding:.55rem 0;border-bottom:1px solid var(--line)}
 details summary{cursor:pointer;font-weight:700}
-.offline{background:#f4e7c9;color:#57400b}
+.report-list{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.report-list li>div:first-child{display:flex;justify-content:space-between;gap:.4rem}
+.report-track{background:var(--blush);border-radius:20px;height:.62rem;overflow:hidden;margin-top:.25rem}
+.report-track span{display:block;height:100%;background:#9d3473}
+button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:1040px){.board{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){.admin-shell{grid-template-columns:minmax(0,1fr)}.sidebar{padding:.75rem 1rem;gap:.5rem}.sidebar .brand{width:115px}.sidebar nav{display:flex;flex-wrap:wrap}.sidebar nav a,.exit{padding:.38rem .46rem}.admin-title{align-items:start;flex-direction:column}}
 @media(max-width:400px){.metrics,.form-row{grid-template-columns:minmax(0,1fr)}}

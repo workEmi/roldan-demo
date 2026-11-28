@@ -4,7 +4,7 @@ const main=document.querySelector('main');
 const rutas=[
   ['inicio','Vista general'],['citas','Citas'],['calendario','Calendario'],['estilistas','Estilistas'],
   ['horarios','Horarios'],['servicios','Servicios'],['productos','Productos'],['pedidos','Pedidos'],
-  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['configuracion','Configuración'],['acceso-estilista','Acceso estilista']
+  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['configuracion','Configuración'],['acceso-estilista','Acceso estilista']
 ];
 const nombresDia=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const nombreEstilista=id=>estilistas.find(x=>x.id===id)?.nombre??'';
@@ -21,19 +21,19 @@ const check=(etiqueta,nombre,activo=false)=>`<label class="check"><input type="c
 const form=(contenido,accion='Guardar cambios')=>`<form class="card stack admin-form" data-form="demo">${contenido}<p class="note">Vista de muestra: estos cambios no se guardan.</p><button>${accion}</button></form>`;
 const citaTabla=(lista,acciones=false)=>tabla(['Cita','Fecha y hora','Cliente','Estilista','Servicio','Estado',...(acciones?['Acción']:[])],lista.map(c=>[c.id,c.fecha+' · '+c.hora,c.cliente,nombreEstilista(c.estilista),nombreServicio(c.servicio),estatus(c.estado),...(acciones?[boton('Gestionar','secondary compact')]:[])]));
 const tablaPedidos=(compacta=false)=>tabla(['Pedido','Cliente','Total','Estado',...(compacta?[]:['Método','Acción'])],pedidos.map(p=>[p.id,p.cliente,dinero(p.total),estatus(p.estado),...(compacta?[]:[p.metodo,boton('Ver pedido','secondary compact')])]));
-let fecha=fechaClave(fechaAux(0)),modo=matchMedia('(max-width: 600px)').matches?'dia':'semana',persona='kary',recepcionSinRed=false;
+let fecha=fechaClave(fechaAux(0)),modo=matchMedia('(max-width: 600px)').matches?'dia':'semana',persona='kary';
 
 function dashboard(){
-  const hoy=citas.filter(c=>c.fecha===fechaClave(fechaAux(0))), bajo=productos.filter(p=>p.stock<=3);
+  const hoy=muestraCitas().filter(c=>c.fecha===fechaClave(fechaAux(0))), bajo=productos.filter(p=>p.stock<=3);
   return titulo('Vista general','Ventas, pedidos, inventario y citas del salón en una sola vista.','<a class="button" href="#productos/nuevo">+ Nuevo producto</a>')+`<div class="metrics">${[['Ventas confirmadas',dinero(14850),'Este mes'],['Pedidos','24','3 por preparar'],['Stock bajo',bajo.length,'Productos por reponer'],['Citas de hoy',hoy.length,'En el calendario']].map(([l,v,d])=>`<article class="card metric"><span>${l}</span><strong>${v}</strong><small>${d}</small></article>`).join('')}</div><div class="board">${caja('Últimos pedidos',tablaPedidos(true),enlace('pedidos','Ver pedidos ↗'))}${caja('Stock bajo',`<div class="stack">${bajo.map(p=>`<div class="order-line"><span>${p.nombre}</span><strong>${p.stock} pzas</strong></div>`).join('')}</div>`,enlace('productos','Ver productos ↗'))}</div>`+caja('Citas de hoy',citaTabla(hoy),enlace('calendario','Ver calendario ↗'));
 }
 function agenda(){
-  return titulo('Citas','Agenda de recepción. Datos ficticios.',boton('+ Nueva cita','button'))+caja('Citas próximas',citaTabla(citas,true),enlace('calendario','Ver calendario ↗'));
+  return titulo('Citas','Agenda de recepción. Datos ficticios.',navigator.onLine?boton('+ Nueva cita','button'):'')+notaSinConexion()+caja('Citas próximas',citaTabla(muestraCitas(),navigator.onLine),enlace('calendario','Ver calendario ↗'));
 }
 function calendario(fija){
   const e=estilistas.find(x=>x.id===(fija||persona));
   const d=new Date(fecha+'T12:00:00'), dias=modo==='dia'?[d]:Array.from({length:7},(_,i)=>{const f=new Date(d);f.setDate(d.getDate()-((d.getDay()+6)%7)+i);return f;});
-  const lista=citas.filter(c=>c.estilista===e.id&&dias.some(dia=>fechaClave(dia)===c.fecha));
+  const lista=muestraCitas().filter(c=>c.estilista===e.id&&dias.some(dia=>fechaClave(dia)===c.fecha));
   const horas=Array.from({length:10},(_,i)=>horaTexto((i+9)*60));
   const columnas=dias.map(dia=>`<th scope="col">${modo==='dia'?nombresDia[dia.getDay()]:nombresDia[dia.getDay()].slice(0,3)} ${dia.getDate()}</th>`);
   const filas=horas.map(hora=>`<tr><th scope="row">${hora}</th>${dias.map(dia=>{
@@ -68,28 +68,19 @@ function inventario(id){
   if(p||id==='nuevo')return titulo(p?'Editar producto':'Nuevo producto','Agrega los datos y revisa la foto antes de guardar.')+form(input('Nombre','nombre','text',p?.nombre,'required')+selector('Categoría','categoria',[['Cabello','Cabello'],['Uñas','Uñas']],p?.categoria)+`<label>Descripción<textarea name="detalle" rows="3">${escapar(p?.detalle)}</textarea></label>${selectorFoto('foto-producto','Foto del producto')}<img id="previa-producto" class="preview" alt="Vista previa de la foto" hidden><div class="form-row">${input('Precio (MXN)','precio','number',p?.precio,'min="0" step="0.01" required')}${input('Unidades en stock','stock','number',p?.stock,'min="0" step="1" required')}</div>${check('Pedir anticipo en la tienda','anticipo',Boolean(p?.anticipo))}<label>Monto de anticipo (MXN)<input name="monto" type="number" value="${p?.anticipo??''}" min="1" step="0.01" ${p?.anticipo?'required':'disabled'}></label>${check('Visible en la tienda','activo',true)}`);
   return titulo('Productos','Controla stock, fotos, visibilidad y anticipos de tu catálogo.','<a class="button" href="#productos/nuevo">+ Nuevo producto</a>')+caja('Inventario',tabla(['Producto','Categoría','Precio','Stock','Anticipo','Acciones'],productos.map(x=>[x.nombre,x.categoria,dinero(x.precio),x.stock<=3?estatus(x.stock+' pzas · bajo'):x.stock+' pzas',x.anticipo?dinero(x.anticipo):'No',`<div class="actions">${enlace('productos/'+x.id,'Editar')} ${boton('Dar de baja','secondary compact')}</div>`])));
 }
-function clientes(){
-  return titulo('Clientes','Ficha de muestra para consultar historial y fórmulas de tinte.')+caja('Directorio',`<div class="stack panel-list"><div><details><summary>Gabriela L. · Ver ficha</summary><p>Último servicio: coloración con Norma.</p><p>Fórmula de muestra: castaño nivel 5, reflejo neutro.</p></details></div><div><details><summary>Sofía M. · Ver ficha</summary><p>Último servicio: manicure en gel con Kary.</p><p>Preferencia: rosa suave, forma ovalada.</p></details></div></div>`);
-}
 function recibidas(){
   return titulo('Cotizaciones','Consulta solicitudes personalizadas y su estimado de muestra.')+caja('Recibidas',tabla(['Solicitud','Tipo','Resumen','Estimado','Estado','Acción'],[
     ['C-14','Cabello','Balayage, largo medio',dinero(1480)+'–'+dinero(1930),estatus('Por revisar'),boton('Ver referencia','secondary compact')],
     ['C-15','Uñas','Gel, almendra, personalizado',dinero(660)+'–'+dinero(890),estatus('Revisada'),boton('Ver referencia','secondary compact')]
   ]));
 }
-function mostrador(){
-  return titulo('Ventas de mostrador','Vista de recepción con un ejemplo de ventas pendientes de sincronizar.')+`<div class="stack"><section class="card stack"><div class="panel-title"><h2>Estado de la recepción</h2><span class="status ${recepcionSinRed?'offline':''}">${recepcionSinRed?'Sin conexión · simulación':'En línea · simulación'}</span></div><p>Cola de ejemplo: 2 tickets pendientes de sincronizar. La demo no detecta la conexión ni registra ventas.</p><div class="actions"><button data-red class="secondary" type="button">${recepcionSinRed?'Simular reconexión':'Simular falta de internet'}</button>${boton('Ver cola')}</div></section>${form(selector('Producto','producto',productos.map(p=>[p.id,p.nombre+' · '+dinero(p.precio)]))+input('Cantidad','cantidad','number','1','min="1" required')+selector('Método de cobro','metodo',[['efectivo','Efectivo'],['terminal','Terminal externa']]),'Simular registro de venta')}</div>`;
-}
-function reportes(){
-  return titulo('Reportes','Resumen ilustrativo del mes por estilista.')+caja('Actividad del equipo',tabla(['Estilista','Citas atendidas','Ingresos en servicios'],[['Kary','18',dinero(8520)],['Norma','14',dinero(10640)],['Marisol','11',dinero(9340)]]),boton('Exportar','secondary compact'));
-}
 function configurar(){
-  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación al cliente','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true));
+  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>');
 }
 const vistas={
   inicio:dashboard,citas:agenda,calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,
   pedidos:()=>titulo('Pedidos','Compras en línea y seguimiento de pagos de muestra.')+caja('Pedidos recientes',tablaPedidos()),
-  clientes,cotizaciones:recibidas,mostrador,reportes,configuracion:configurar,'acceso-estilista':acceso
+  clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,'acceso-estilista':acceso
 };
 function render(enfocar=false){
   const [ruta,id]=location.hash.slice(1).split('/');
@@ -97,6 +88,7 @@ function render(enfocar=false){
   document.querySelector('#rol').textContent=fija?'ACCESO DE ESTILISTA · '+nombreEstilista(fija):'ESPACIO DE RECEPCIÓN';
   document.querySelector('#menu-panel').innerHTML=fija?`<a href="#mi-calendario/${fija}" aria-current="page">Mi calendario</a><a href="#acceso-estilista">Salir del perfil de muestra</a>`:rutas.map(([r,t])=>`<a href="#${r}" ${r===(ruta||'inicio')?'aria-current="page"':''}>${t}</a>`).join('');
   main.innerHTML=fija?calendario(fija):(Object.hasOwn(vistas,ruta)?vistas[ruta]:dashboard)(id);
+  estadoConexion();
   if(enfocar){const h=main.querySelector('h1');h.setAttribute('tabindex','-1');h.focus({preventScroll:true});window.scrollTo(0,0);}
 }
 let fotoUrl;
@@ -104,7 +96,11 @@ function limpiarFoto(){if(fotoUrl){URL.revokeObjectURL(fotoUrl);fotoUrl=null;}}
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
   if(e.target.closest('[data-demo]'))aviso();
-  if(e.target.closest('[data-red]')){recepcionSinRed=!recepcionSinRed;render();document.querySelector('[data-red]').focus();}
+  const resena=e.target.closest('[data-resena]');
+  if(resena){
+    moderacion.set(resena.dataset.resena,resena.value);
+    render(true);aviso('Moderación de muestra. No se publicaron cambios.');
+  }
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -128,9 +124,18 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(!f.dataset.form)return;e.preventDefault();
+  if(f.dataset.form==='venta'){registrarVenta(f);return;}
   if(f.dataset.form==='acceso'){location.hash='mi-calendario/'+f.elements.estilista.value;return;}
   if(f.elements.monto?.required&&Number(f.elements.monto.value)>Number(f.elements.precio.value)){aviso('El anticipo no puede superar el precio del producto.');f.elements.monto.focus();return;}
   aviso();
 });
 window.addEventListener('hashchange',()=>{limpiarFoto();aviso('');render(true);});
+function cambiarRed(){
+  const ruta=location.hash.slice(1).split('/')[0];
+  simularSync();
+  if(['mostrador','citas','calendario','mi-calendario'].includes(ruta))render();
+}
+window.addEventListener('online',cambiarRed);
+window.addEventListener('offline',cambiarRed);
+simularSync();
 render();

@@ -6,9 +6,13 @@
 <meta name="theme-color" content="#191319">
 <title>Panel · Roldan Salones</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="admin.css">
 <script defer src="../datos.js"></script>
+<script defer src="../pwa.js"></script>
+<script defer src="experiencia.js"></script>
+<script defer src="mostrador.js"></script>
 <script defer src="admin.js"></script>
 </head>
 <body class="admin">
@@ -20,7 +24,7 @@
     <a class="exit" href="../">← Ver sitio público</a>
   </aside>
   <div class="desk">
-    <header class="desk-top"><span id="rol" class="eyebrow">ESPACIO DE RECEPCIÓN</span><span class="badge">Demo</span></header>
+    <header class="desk-top"><span id="rol" class="eyebrow">ESPACIO DE RECEPCIÓN</span><div class="actions"><span class="status" role="status" data-conexion></span><span class="badge">Demo</span></div></header>
     <main id="contenido" class="desk-main" tabindex="-1"></main>
   </div>
 </div>

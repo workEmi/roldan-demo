@@ -5,7 +5,6 @@ const bolsa = new Map();
 const encabezado = (tag,titulo,detalle='') => `<header class="page-head"><span class="eyebrow">${tag}</span><h1>${titulo}</h1>${detalle?'<p>'+detalle+'</p>':''}</header>`;
 const pagina = contenido => `<div class="wrap section">${contenido}</div>`;
 const productoVisual = p => `<div class="product-visual ${p.tono}" aria-hidden="true"><div class="bottle ${p.id}"><span>${p.marca}</span></div></div>`;
-const botonDemo = texto => `<button type="button" data-demo>${texto}</button>`;
 const contacto = (tipo,boton) => `<form class="stack" data-form="${tipo}"><label>Nombre completo<input name="nombre" type="text" autocomplete="name" required></label><label>Correo electrónico<input name="correo" type="email" autocomplete="email" required></label><label>Teléfono <small>(opcional)</small><input name="telefono" type="tel" autocomplete="tel"></label><button>${boton}</button></form>`;
 
 function inicio(){
@@ -14,7 +13,7 @@ function inicio(){
   <section class="wrap section"><div class="section-head"><div><span class="eyebrow">LO QUE HACEMOS</span><h2>Un espacio para ti.</h2></div><a class="text-link" href="#agendar">Ver disponibilidad ↗</a></div><div class="cards">
   <article class="card tile"><span class="tile-symbol">01</span><h3>Cabello</h3><p>Un corte fresco, un color nuevo o el cambio que llevas tiempo imaginando.</p><a class="text-link" href="#cotizar/cabello">Cotizar cabello ↗</a></article>
   <article class="card tile"><span class="tile-symbol">02</span><h3>Uñas</h3><p>De un manicure en gel a un diseño personalizado con vista previa.</p><a class="text-link" href="#cotizar/unas">Cotizar uñas ↗</a></article>
-  <article class="card tile"><span class="tile-symbol">03</span><h3>Tienda</h3><p>Cuida tu cabello y tus uñas entre visitas con nuestra selección.</p><a class="text-link" href="#tienda">Ver productos ↗</a></article></div></section>`;
+  <article class="card tile"><span class="tile-symbol">03</span><h3>Tienda</h3><p>Cuida tu cabello y tus uñas entre visitas con nuestra selección.</p><a class="text-link" href="#tienda">Ver productos ↗</a></article></div></section>${resenasInicio()}`;
 }
 function tienda(id){
   const p=productos.find(x=>x.id===id);
@@ -31,11 +30,12 @@ function sesion(registro){
   return pagina(encabezado('TU CUENTA',registro?'Crear cuenta':'Inicia sesión','Demostración sin autenticación. No uses tu contraseña real.')+`<div class="card narrow stack"><form class="stack" data-form="demo">${registro?'<label>Nombre<input autocomplete="name" required></label>':''}<label>Correo electrónico<input type="email" autocomplete="email" required></label><label>Contraseña de muestra<input type="password" autocomplete="${registro?'new-password':'current-password'}" required></label><button>${registro?'Crear cuenta':'Ingresar'}</button></form><a class="text-link" href="#${registro?'sesion':'registro'}">${registro?'Ya tengo cuenta':'Crear una cuenta'} ↗</a><a href="admin/#acceso-estilista">Acceso para estilistas (demo)</a></div>`);
 }
 function misCitas(){
-  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+`<article class="card narrow stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>Con Kary · ${fechaTexto(fechaAux(2))}, 11:00</p><div class="actions">${botonDemo('Cambiar horario')} ${botonDemo('Cancelar cita')}</div></article>`);
+  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+notaSinConexion()+`<div class="detail-grid"><article class="card stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>${resumenCitaDemo()}</p>${navigator.onLine?accionesCita():''}<a class="text-link" href="#recordatorio">Ver recordatorio de 24 horas ↗</a></article><div class="stack">${tarjetaLealtad()}<a class="text-link" href="#lealtad">Ver niveles y beneficios ↗</a></div></div>`);
 }
 function render({enfocar=false}={}){
   const [ruta,id]=location.hash.slice(1).split('/');
-  const vistas={'tienda':()=>tienda(id),'carrito':()=>carrito(false),'pago':()=>carrito(true),'sesion':()=>sesion(false),'registro':()=>sesion(true),'mis-citas':misCitas,'agendar':()=>agendar(id),'cotizar':()=>cotizar(id)};
+  const vistas={'tienda':()=>tienda(id),'carrito':()=>carrito(false),'pago':()=>carrito(true),'sesion':()=>sesion(false),'registro':()=>sesion(true),'mis-citas':misCitas,'agendar':()=>agendar(id),'cotizar':()=>cotizar(id),
+    recordatorio,confirmar:()=>gestionarCita(ruta),reprogramar:()=>gestionarCita(ruta),cancelar:()=>gestionarCita(ruta),lealtad,galeria:()=>galeria(id)};
   main.innerHTML=(Object.hasOwn(vistas,ruta)?vistas[ruta]:inicio)();
   document.querySelector('#bolsa').textContent='Bolsa'+(bolsa.size?' ('+[...bolsa.values()].reduce((a,b)=>a+b,0)+')':'');
   document.querySelectorAll('.topbar nav a').forEach(a=>{if(a.hash==='#'+ruta)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
@@ -45,10 +45,14 @@ function render({enfocar=false}={}){
     window.scrollTo(0,0);
   }
 }
+function actualizarCitasConRed(){
+  if(['mis-citas','agendar','confirmar','reprogramar','cancelar'].includes(location.hash.slice(1).split('/')[0]))render();
+}
+window.addEventListener('online',actualizarCitasConRed);
+window.addEventListener('offline',actualizarCitasConRed);
 document.addEventListener('click', e=>{
   if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
   const b=e.target.closest('button'); if(!b) return;
-  if(b.hasAttribute('data-demo')) aviso();
   if(b.dataset.add){
     const id=b.dataset.add,p=productos.find(x=>x.id===id);
     if((bolsa.get(id)||0)>=p.stock){aviso('No hay más unidades disponibles en esta muestra.');return;}
@@ -61,7 +65,9 @@ document.addEventListener('click', e=>{
     if(n>1)bolsa.set(id,n-1);else bolsa.delete(id);
     render({enfocar:true});
   }
-  if(b.dataset.paso) pasoCita(b.dataset.paso,b.value);
+  if(b.dataset.paso?.startsWith('gestion-')) avanzarGestion(b.dataset.paso,b.value);
+  else if(b.dataset.paso) pasoCita(b.dataset.paso,b.value);
+  if(b.dataset.gestion) avanzarGestion(b.dataset.gestion);
   if(b.hasAttribute('data-cot-atras')) retrocederCotizacion();
 });
 document.addEventListener('submit', e=>{
@@ -77,6 +83,7 @@ document.addEventListener('change',e=>{
 window.addEventListener('hashchange',()=>{
   const ruta=location.hash.slice(1);
   if(ruta.split('/')[0]==='agendar') reiniciarCita();
+  gestion={};
   prepararCotizacion(ruta.split('/')[1]);
   aviso('');render({enfocar:true});
 });

@@ -40,6 +40,21 @@ const pedidos = [
   {id:'P-207',cliente:'Sofía M.',total:420,estado:'Entregado',metodo:'Tarjeta'},
   {id:'P-206',cliente:'Gabriela L.',total:590,estado:'Anticipo recibido',metodo:'Transferencia'}
 ];
+const clientas = [
+  {id:'gabriela',nombre:'Gabriela L.',puntos:142,formula:'Castaño nivel 5, reflejo neutro.',notas:'Prefiere tonos cálidos y citas por la mañana.',historial:[['2026-10-17','Coloración de cabello','Norma'],['2026-09-04','Corte y peinado','Norma']]},
+  {id:'sofia',nombre:'Sofía M.',puntos:84,formula:'Sin fórmula registrada.',notas:'Prefiere rosa suave y forma almendra.',historial:[['2026-10-21','Manicure en gel','Kary'],['2026-09-30','Uñas acrílicas','Kary']]},
+  {id:'paola',nombre:'Paola C.',puntos:63,formula:'Rubio oscuro, reflejo dorado.',notas:'Busca un acabado de bajo mantenimiento.',historial:[['2026-10-25','Coloración de cabello','Marisol']]}
+];
+const nivelesLealtad = [
+  {nombre:'Esencial',meta:0,recompensa:'Tarjeta digital y acceso al programa.'},
+  {nombre:'Brillo',meta:60,recompensa:'Detalle de cuidado en tu próxima visita.'},
+  {nombre:'Rosa',meta:120,recompensa:'$100 MXN de descuento en un servicio seleccionado.'}
+];
+const resenas = [
+  {id:'r1',nombre:'Sofía M.',estrellas:5,servicio:'Uñas',texto:'Me ayudaron a elegir un rosa que combina con todo. ¡Me encantó!',estado:'Publicada'},
+  {id:'r2',nombre:'Gabriela L.',estrellas:5,servicio:'Cabello',texto:'Me explicaron qué podía esperar del tinte y cómo cuidarlo después.',estado:'Publicada'},
+  {id:'r3',nombre:'Paola C.',estrellas:4,servicio:'Cabello',texto:'Encontré un horario que me funcionó y el peinado quedó muy natural.',estado:'Pendiente'}
+];
 function horasLibres(estilista, servicio, fecha) {
   if (!estilista.dias.includes(fecha.getDay())) return [];
   const clave=fechaClave(fecha), ahora=new Date(), hoy=clave===fechaClave(ahora), inicio=aMin(estilista.inicio), fin=aMin(estilista.fin);
