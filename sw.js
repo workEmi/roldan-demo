@@ -2,7 +2,7 @@
 
 const base=new URL(self.registration.scope);
 const prefijo='roldan:'+base.pathname+':';
-const cacheNombre=prefijo+'v8';
+const cacheNombre=prefijo+'v9';
 const archivos=[
   'index.html','admin/index.html','style.css','admin/admin.css','datos.js','flujos.js',
   'publico.js','experiencia.js','admin/admin.js','admin/experiencia.js','admin/mostrador.js','pwa.js',
@@ -12,7 +12,8 @@ const archivos=[
   'servicios/balayage/index.html','servicios/coloracion/index.html','servicios/corte-y-peinado/index.html',
   'servicios/manicure-en-gel/index.html','servicios/unas-acrilicas/index.html',
   'movimiento.js','movimiento.css','galeria.js','galeria.css','cupones.js','legal.js','facturacion.js','impresion.css',
-  'admin/cupones.js','admin/documentos.js','admin/respaldo.js'
+  'admin/cupones.js','admin/documentos.js','admin/respaldo.js','admin/hoy.js','sucursales.js','signature.js','signature.css','agenda-ayuda.js',
+  'img/salon.webp','img/salon-movil.webp','img/cabello.webp','img/unas.webp','img/estudio.webp','fonts/oswald.woff2'
 ];
 const urlArchivo=r=>new URL(r,base).href;
 const rutas=new Set(archivos.map(urlArchivo));

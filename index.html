@@ -14,6 +14,7 @@
 <script src="tema.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="temas.css">
+<link rel="stylesheet" href="signature.css">
 <link rel="stylesheet" href="movimiento.css">
 <link rel="stylesheet" href="galeria.css">
 <link rel="stylesheet" href="impresion.css">
@@ -30,6 +31,9 @@
 <script defer src="cotizaciones.js"></script>
 <script defer src="experiencia.js"></script>
 <script defer src="galeria.js"></script>
+<script defer src="sucursales.js"></script>
+<script defer src="signature.js"></script>
+<script defer src="agenda-ayuda.js"></script>
 <script defer src="publico.js"></script>
 <script defer src="asistente.js"></script>
 </head>
@@ -45,10 +49,13 @@
       <span class="status conexion-publica" role="status" data-conexion></span>
     </nav>
     <details class="estilo"><summary aria-label="Estilo"><span aria-hidden="true">◐</span> Estilo</summary><div class="estilo-panel"><p class="eyebrow">ESTILO VISUAL</p><p class="estilo-actual">Actual: <strong data-estilo-actual></strong></p><div class="estilo-opciones" role="group" aria-label="Estilos disponibles"></div><button class="estilo-restablecer" type="button" data-tema-restablecer>Usar estilo del sitio</button></div></details>
+    <button type="button" class="signature-menu" data-abrir-signature aria-haspopup="dialog" aria-controls="menu-signature">☰ Menú</button>
   </div>
 </header>
+<dialog id="menu-signature" class="signature-dialog" aria-label="Menú Roldan"><form method="dialog"><button class="salir-menu secondary" autofocus>Cerrar ×</button></form><img src="logo.svg" alt="Roldan Salones"><nav aria-label="Secciones"></nav><a class="button signature-rosa" href="#agendar">Agendar cita</a><button class="secondary" data-instalar>Instalar la demo</button><p data-instalacion hidden></p><div data-redes></div></dialog>
+<nav class="signature-movil" aria-label="Accesos rápidos"><a href="#inicio">Inicio</a><a href="#agendar">Agendar</a><a href="#ubicacion">Ubicación</a><a href="#mis-citas">Mis citas</a></nav>
 <main id="contenido" tabindex="-1"></main>
-<footer class="footer"><div class="wrap footer-grid"><a class="brand" href="#inicio"><img src="logo.svg" alt="Roldan Salones"></a><div><strong>Visítanos</strong><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX<br><a href="tel:+525501000100">Llamar · +52 55 0100 0100</a> (muestra)</p><div class="actions"><a href="#contacto">Contacto</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a></div></div><div><strong>Descubre Roldan</strong><div class="actions"><a href="#temporada">Promociones</a><a href="#regalos">Regalos</a><a href="#cupones">Cupones</a><a href="#autofactura">Autofactura</a><a href="#invita">Invita a una amiga</a><a href="#membresias">Membresías</a></div></div><div><span class="badge">Demo</span> <a href="admin/">Panel de administración</a><p>Sin reservas, envíos ni cargos reales.</p><p><a href="#privacidad">Privacidad</a> · <a href="#terminos">Términos</a> · <a href="#politicas">Políticas</a></p></div></div></footer>
+<footer class="footer"><div class="wrap footer-grid"><a class="brand" href="#inicio"><img src="logo.svg" alt="Roldan Salones"></a><div><strong>Visítanos</strong><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX<br><a href="tel:+525501000100">Llamar · +52 55 0100 0100</a> (muestra)</p><div class="actions"><a href="#contacto">Contacto</a><a href="#ubicacion">Sucursales</a><a href="mailto:citas@roldan.example">Correo de muestra</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a></div></div><div><strong>Descubre Roldan</strong><div class="actions"><a href="#temporada">Promociones</a><a href="#regalos">Regalos</a><a href="#cupones">Cupones</a><a href="#autofactura">Autofactura</a><a href="#invita">Invita a una amiga</a><a href="#membresias">Membresías</a></div></div><div><span class="badge">Demo</span> <a href="admin/">Panel de administración</a><p>Cabello, uñas y atención a tu ritmo.<br>Martes a sábado · 10:00 a 19:00 · © Roldan Salones</p><p>Sin reservas, envíos ni cargos reales.</p><p><a href="#privacidad">Privacidad</a> · <a href="#terminos">Términos</a> · <a href="#politicas">Políticas</a></p></div></div></footer>
 <div id="ayuda-flotante" class="ayuda-flotante"><button class="secondary" type="button" data-abrir-chat>Ayuda con cotizaciones</button><a id="whatsapp-flotante" class="button" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
 <dialog id="chat-cotizaciones" class="card chat" aria-labelledby="titulo-chat"><div class="stack"><div class="panel-title"><h2 id="titulo-chat">Asistente de cotizaciones</h2><button class="secondary compact" type="button" data-cerrar-chat>Cerrar</button></div><p>Preguntas frecuentes de muestra. No es asesoría médica ni cotización definitiva.</p><div id="chat-opciones" class="actions"></div><div id="chat-mensajes" role="log" aria-live="polite"></div><form id="chat-form" class="actions"><label>Tu pregunta<input name="pregunta" type="text" maxlength="240" required></label><button>Enviar</button></form><div id="chat-humano" hidden></div></div></dialog>
 <div id="aviso" class="toast" role="status" aria-live="polite"></div>

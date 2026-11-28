@@ -1,6 +1,6 @@
 'use strict';
 
-const nombresTemas={a:'Blanco Apple',b:'Noir Editorial',c:'Rosa Nude'};
+const nombresTemas={a:'Blanco Apple',b:'Noir Editorial',c:'Rosa Nude',d:'Roldan Signature'};
 const temasDisponibles=Object.keys(nombresTemas);
 const rutaTema=new URL('.',document.currentScript.src).pathname;
 const claveTema='roldan:tema:'+rutaTema, claveEstiloSitio='roldan:estilo-sitio:'+rutaTema;
@@ -16,12 +16,13 @@ function guardarEstilo(clave,valor){
 }
 function estiloSitio(){
   const estilo=leerEstilo(claveEstiloSitio);
-  return {predeterminado:temasDisponibles.includes(estilo?.predeterminado)?estilo.predeterminado:'a',permitir:estilo?.permitir!==false};
+  return {predeterminado:temasDisponibles.includes(estilo?.predeterminado)?estilo.predeterminado:'d',permitir:estilo?.permitir!==false};
 }
 function aplicarTema(){
   const {predeterminado,permitir}=estiloSitio(), permitido=panelTema||permitir;
   const pedido=new URLSearchParams(location.search).get('tema');
   const eleccion=permitido?leerEstilo(claveTema):null;
+  const anterior=temaActivo;
   temaActivo=[pedido,eleccion,predeterminado].find(t=>temasDisponibles.includes(t));
   raizTema.classList.remove(...temasDisponibles.map(t=>'tema-'+t));
   raizTema.classList.add('tema-'+temaActivo);
@@ -29,6 +30,7 @@ function aplicarTema(){
   document.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tema===temaActivo)));
   document.querySelectorAll('[data-estilo-actual]').forEach(el=>{el.textContent=nombresTemas[temaActivo];});
   if(!permitido)document.querySelectorAll('details.estilo[open]').forEach(d=>{d.open=false;});
+  if(anterior&&anterior!==temaActivo)window.dispatchEvent(new Event('roldan:estilo'));
 }
 function cambiarEstiloSitio(predeterminado,permitir){
   if(!temasDisponibles.includes(predeterminado)||!guardarEstilo(claveEstiloSitio,{predeterminado,permitir}))return false;

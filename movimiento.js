@@ -12,7 +12,7 @@ function presentarSecciones(){
       target.classList.add('aparece');observadorSecciones.unobserve(target);
     }
   },{threshold:.1});
-  document.querySelectorAll('main > section:not(.hero), .hero + .ticker, main .card.tile').forEach((el,i)=>{
+  document.querySelectorAll('main > section:not(.hero), .hero + .ticker, main .card.tile, main .signature-servicio').forEach((el,i)=>{
     if(el.getBoundingClientRect().top>=innerHeight){el.style.setProperty('--retraso',i%3*40+'ms');observadorSecciones.observe(el);}
   });
 }

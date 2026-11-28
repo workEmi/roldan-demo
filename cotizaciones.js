@@ -129,10 +129,22 @@ function cotizar(tipo){
       ${e.sinPrecio?'<h2>Requiere valoración</h2><p>No mostramos un precio automático para este caso.</p>':`<p class="quote-price">${dinero(a)}–${dinero(b)}${unas?'':' / sesión'}</p><p><strong>Duración:</strong> ${j}–${k} min${unas?'':' por sesión · sesiones estimadas: '+e.sesiones[0]+'–'+e.sesiones[1]}</p><dl class="desglose">${e.filas.map(f=>`<dt>${f.nombre}</dt><dd>${dinero(f.datos[0])}–${dinero(f.datos[1])}</dd>`).join('')}</dl>`}
       <ul class="nota-cotizacion">${e.notas.map(n=>`<li>${n}</li>`).join('')}</ul>
       ${visual&&!e.sinServicio?'<canvas id="lienzo" width="520" height="300" aria-label="Vista previa orientativa"></canvas>':''}
-      <div class="actions">${e.revision?'':`<a class="button" href="#agendar/${unas?(['Acrílico','Polygel'].includes(r.tipo)?'acrilico':'manicure'):'color'}">Ver disponibilidad y agendar</a>`}<button class="secondary" data-personalizar>Solicitar revisión por WhatsApp</button></div></div>
+      <div class="actions">${e.revision?'':`<a class="button" href="#agendar/${unas?(['Acrílico','Polygel'].includes(r.tipo)?'acrilico':'manicure'):'color'}">Ver disponibilidad y agendar</a>`}<button class="secondary" data-guardar-cot>Guardar estimado de muestra</button><button class="secondary" data-personalizar>Solicitar revisión por WhatsApp</button></div></div>
       <section class="card stack"><h2>Revisa tus respuestas</h2>${grupos.map(([nom,campos],i)=>`<details><summary>${nom}</summary><dl class="desglose">${campos.map(c=>`<dt>${c.titulo}</dt><dd>${escapar(Array.isArray(r[c.id])?r[c.id].join(', ')||'Ninguno':r[c.id])}</dd>`).join('')}</dl><button class="secondary compact" data-editar-cot="${i}">Editar ${nom.toLowerCase()}</button></details>`).join('')}<button class="secondary compact" data-editar-cot="${grupos.length}">Editar foto de referencia</button></section>`;
   }
   return pagina(`<div class="flow"><a class="crumb" href="#cotizar">← Cotizaciones</a><p class="eyebrow">${unas?'UÑAS':'CABELLO'} · PASO ${paso+1} DE ${grupos.length+2}</p><progress value="${paso+1}" max="${grupos.length+2}" aria-label="Progreso de cotización"></progress>${encabezado('COTIZACIÓN DE MUESTRA',titulo)}<div class="stack">${cuerpo}</div>${paso?'<button class="secondary back" data-cot-atras>← Regresar</button>':''}</div>`);
+}
+const estimadosGuardados=()=>leerPestana('estimados')??[];
+function guardarEstimado(){
+  if(!Object.hasOwn(preguntas,cot.tipo)||cot.paso<=gruposCot(cot.tipo).length)return;
+  const e=calcularCot(cot.tipo,cot.respuestas),unas=cot.tipo==='unas';
+  const servicio=e.revision?null:unas?(['Acrílico','Polygel'].includes(cot.respuestas.tipo)?'acrilico':'manicure'):'color';
+  const estimado={tipo:cot.tipo,servicio,rango:e.sinPrecio?'Requiere valoración':dinero(e.total[0])+'–'+dinero(e.total[1])};
+  if(guardarPestana('estimados',[...estimadosGuardados(),estimado].slice(-5)))aviso('Estimado disponible en Mis citas de esta pestaña. No se guardó la foto.');
+}
+function citasEstimadas(){
+  const lista=estimadosGuardados();
+  return lista.length?'<section class="card stack"><h2>Estimados guardados</h2>'+lista.map(e=>'<p>'+ (e.tipo==='unas'?'Uñas':'Cabello')+' · '+e.rango+' · '+(e.servicio?'<a href="#agendar/'+e.servicio+'">Agendar con este servicio ↗</a>':'<a href="#cotizar/personalizada">Pedir valoración ↗</a>')+'</p>').join('')+'</section>':'';
 }
 function avanzarCotizacion(form){
   const grupo=gruposCot(cot.tipo)[cot.paso];

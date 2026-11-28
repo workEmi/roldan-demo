@@ -8,7 +8,7 @@ const cuentasIniciales=[
   {id:'recepcion',nombre:'Recepción',email:'recepcion@roldan.example',rol:'recepcion',activa:true},
   ...estilistas.map(e=>({id:e.id,nombre:e.nombre,email:e.email,rol:'estilista',estilista:e.id,activa:true}))
 ];
-const permisosPanel={recepcion:['citas','clientes','mostrador','pedidos','descargas'],estilista:['mi-calendario','citas','descargas']};
+const permisosPanel={recepcion:['hoy','citas','clientes','mostrador','pedidos','descargas'],estilista:['mi-calendario','citas','descargas']};
 const inicioPanel={administracion:'inicio',recepcion:'citas',estilista:'mi-calendario'};
 const leerSesion=nombre=>{
   try{return JSON.parse(sessionStorage.getItem(claveDemo(nombre)));}catch{return null;}

@@ -23,6 +23,11 @@ const cifras=[
 ];
 function reportes(){
   const metrics=[['Ventas (MXN)','ventas',dinero],['Servicios completados','servicios',n=>n],['Comisiones (MXN)','comision',dinero]];
+  const seguimiento=[['Kary',48,72,9],['Norma',52,80,7],['Marisol',54,80,8]];
+  const comparativo=caja('Comparativo mensual · datos ilustrativos',tabla(['Estilista','Ticket medio','Ocupación','Clientas recurrentes'],cifras.map((c,i)=>{
+    const [,horas,disponibles,recurrentes]=seguimiento[i];
+    return [c.nombre,dinero(c.ventas/c.servicios),Math.round(horas/disponibles*100)+'% · '+horas+'/'+disponibles+' h',recurrentes+' visitas recurrentes registradas'];
+  })));
   return titulo('Reportes','Resumen ilustrativo del mes por estilista. Comisión de muestra: 20% de las ventas.')+
-    `<div class="cards">${metrics.map(([t,k,f])=>caja(t,`<ul class="report-list">${cifras.map(c=>`<li><div><strong>${c.nombre}</strong><span>${f(c[k])}</span></div><div class="report-track" aria-hidden="true"><span style="width:${Math.round(c[k]/Math.max(...cifras.map(x=>x[k]))*100)}%"></span></div></li>`).join('')}</ul>`)).join('')}</div>`;
+    `<div class="cards">${metrics.map(([t,k,f])=>caja(t,`<ul class="report-list">${cifras.map(c=>`<li><div><strong>${c.nombre}</strong><span>${f(c[k])}</span></div><div class="report-track" aria-hidden="true"><span style="width:${Math.round(c[k]/Math.max(...cifras.map(x=>x[k]))*100)}%"></span></div></li>`).join('')}</ul>`)).join('')}</div>`+comparativo;
 }

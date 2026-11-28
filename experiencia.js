@@ -12,7 +12,7 @@ const resumenCitaDemo=()=>{const c=citaDemo();return 'Manicure en gel con Kary �
 const accionesCita=()=>'<div class="actions"><a class="button" href="#confirmar">Confirmar</a><a class="button secondary" href="#reprogramar">Reprogramar</a><a class="button secondary" href="#cancelar">Cancelar</a></div>';
 function recordatorio(){
   return pagina(encabezado('24 HORAS ANTES','Recordatorio de cita','Vista previa de un correo. Esta demo no envía mensajes.')+
-    `<article class="card email narrow stack"><span class="eyebrow">CORREO DE MUESTRA</span><p><strong>Para:</strong> sofia@example.com<br><strong>Asunto:</strong> Te esperamos mañana en Roldan Salones</p><h2>Hola, Sofía.</h2><p>${resumenCitaDemo()}</p><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX (de muestra).</p>${accionesCita()}</article>`);
+    `<article class="card email narrow stack"><span class="eyebrow">CORREO DE MUESTRA</span><p><strong>Para:</strong> sofia@example.com<br><strong>Asunto:</strong> Te esperamos mañana en Roldan Salones</p><h2>Hola, Sofía.</h2><p>${resumenCitaDemo()}</p><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX (de muestra).</p><p><strong>Confirma tu asistencia</strong> para conservar el horario de muestra.</p>${accionesCita()}<p><a href="${enlaceWhatsApp('Hola, quiero revisar mi cita de muestra en Roldan Salones.')}" target="_blank" rel="noopener">Escribir por WhatsApp ↗</a></p></article><article class="card email narrow stack"><span class="eyebrow">2 HORAS ANTES · MUESTRA</span><h2>Tu cita está cerca</h2><p>${resumenCitaDemo()}</p><a href="#ubicacion">Ver dirección y horario ↗</a></article>`);
 }
 function gestionarCita(tipo){
   const cambio=tipo==='reprogramar', confirmar=tipo==='confirmar', titulo=cambio?'Reprogramar cita':confirmar?'Confirmar cita':'Cancelar cita';

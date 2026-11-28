@@ -55,10 +55,10 @@ const resenas = [
   {id:'r2',nombre:'Gabriela L.',estrellas:5,servicio:'Cabello',texto:'Me explicaron qué podía esperar del tinte y cómo cuidarlo después.',estado:'Publicada'},
   {id:'r3',nombre:'Paola C.',estrellas:4,servicio:'Cabello',texto:'Encontré un horario que me funcionó y el peinado quedó muy natural.',estado:'Pendiente'}
 ];
-function horasLibres(estilista, servicio, fecha) {
+function horasLibres(estilista, servicio, fecha, agenda=citas) {
   if (!estilista.dias.includes(fecha.getDay())) return [];
   const clave=fechaClave(fecha), ahora=new Date(), hoy=clave===fechaClave(ahora), inicio=aMin(estilista.inicio), fin=aMin(estilista.fin);
-  const ocupados=[estilista.comida, ...bloqueos.filter(b=>b.estilista===estilista.id&&b.fecha===clave).map(b=>[b.inicio,b.fin]), ...citas.filter(c=>c.estilista===estilista.id && c.fecha===clave).map(c=>[c.hora,horaTexto(aMin(c.hora)+servicios.find(s=>s.id===c.servicio).minutos)])];
+  const ocupados=[estilista.comida, ...bloqueos.filter(b=>b.estilista===estilista.id&&b.fecha===clave).map(b=>[b.inicio,b.fin]), ...agenda.filter(c=>c.estilista===estilista.id && c.fecha===clave).map(c=>[c.hora,horaTexto(aMin(c.hora)+servicios.find(s=>s.id===c.servicio).minutos)])];
   const libres=[];
   for(let h=inicio; h+servicio.minutos<=fin; h+=30) {
     if (hoy && h<=ahora.getHours()*60+ahora.getMinutes()) continue;
