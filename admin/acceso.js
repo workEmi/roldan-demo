@@ -67,7 +67,7 @@ function usuariosPanel(id){
     ['Citas','Todas','Todas','Solo las suyas'],
     ['Calendario','Todos','—','Solo el suyo'],
     ['Clientas, mostrador y pedidos','Sí','Sí','—'],
-    ['Inventario, reportes, configuración y usuarios','Sí','—','—']
+    ['Inventario, reportes, operación, configuración y usuarios','Sí','—','—']
   ]);
   return titulo('Usuarios y roles','Da de alta, desactiva y asigna permisos a cuentas de muestra.','<a class="button" href="#usuarios/nuevo">+ Nuevo usuario</a>')+
     `<div class="stack">${caja('Cuentas',tabla(['Usuario','Correo','Rol','Estado','Acción'],cuentasPanel.map(c=>[escapar(c.nombre),escapar(c.email),rolesPanel[c.rol],estatus(c.activa?'Activa':'Inactiva'),enlace('usuarios/'+c.id,'Editar')])))}${caja('Permisos por rol',matriz)}</div>`;

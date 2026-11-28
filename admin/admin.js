@@ -4,7 +4,7 @@ const main=document.querySelector('main');
 const rutas=[
   ['inicio','Vista general'],['citas','Citas'],['calendario','Calendario'],['estilistas','Estilistas'],
   ['horarios','Horarios'],['servicios','Servicios'],['productos','Productos'],['stock','Inventario'],['pedidos','Pedidos'],
-  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['configuracion','Configuración'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
+  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['campanas','Beneficios y campañas'],['operacion','Corte y metas'],['insumos','Insumos'],['ausencias','Ausencias'],['control','Bitácora y respaldos'],['configuracion','Configuración'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
 ];
 const nombresDia=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const nombreEstilista=id=>estilistas.find(x=>x.id===id)?.nombre??'';
@@ -30,7 +30,7 @@ function dashboard(){
 function agenda(cuenta,id){
   const propia=cuenta.rol==='estilista', acciones=navigator.onLine&&!propia;
   const lista=muestraCitas().filter(c=>!propia||c.estilista===cuenta.estilista);
-  if(id){const cita=lista.find(c=>c.id===id);return titulo(cita?'Cita '+cita.id:'Cita no disponible')+notaSinConexion()+(cita?caja('Detalle',citaTabla([cita],acciones)):'')+enlace('citas','← Volver a citas');}
+  if(id){const cita=lista.find(c=>c.id===id);return titulo(cita?'Cita '+cita.id:'Cita no disponible')+notaSinConexion()+(cita?caja('Detalle',citaTabla([cita],acciones))+detallePrevencion(cita):'')+enlace('citas','← Volver a citas');}
   return titulo('Citas',propia?'Tus citas de muestra.':'Agenda de recepción. Datos ficticios.',acciones?boton('+ Nueva cita','button'):'')+notaSinConexion()+caja('Citas próximas',citaTabla(lista,acciones),propia?enlace('mi-calendario','Mi calendario ↗'):puedeAbrir(cuenta,'calendario')?enlace('calendario','Ver calendario ↗'):'');
 }
 function calendario(fija){
@@ -43,7 +43,7 @@ function calendario(fija){
     const clave=fechaClave(dia), cita=lista.find(c=>c.fecha===clave&&c.hora===hora);
     const bloqueo=bloqueos.find(b=>b.estilista===e.id&&b.fecha===clave);
     const trabaja=e.dias.includes(dia.getDay());
-    const contenido=cita?`<span class="booked"><strong>${cita.cliente}</strong><br>${nombreServicio(cita.servicio)}<br>${cita.estado}</span>`:bloqueo&&hora===bloqueo.inicio?`<span class="closed">${bloqueo.motivo}</span>`:!trabaja&&hora==='10:00'?'<span class="closed">Día libre</span>':trabaja&&!bloqueo&&hora===e.comida[0]?'<span class="lunch">Comida</span>':'';
+    const contenido=cita?`<span class="booked"><strong>${enlace("citas/"+cita.id,cita.cliente)}</strong><br>${nombreServicio(cita.servicio)}<br>${cita.estado}${["administracion","estilista"].includes(sesionAdmin()?.rol)&&alergiasDemo[cita.id]?"<br><small>Revisar alergias</small>":""}</span>`:bloqueo&&hora===bloqueo.inicio?`<span class="closed">${bloqueo.motivo}</span>`:!trabaja&&hora==='10:00'?'<span class="closed">Día libre</span>':trabaja&&!bloqueo&&hora===e.comida[0]?'<span class="lunch">Comida</span>':'';
     return `<td class="${clave===fecha?'selected':''}">${contenido}</td>`;
   }).join('')}</tr>`).join('');
   return titulo(fija?'Mi calendario':'Calendario',fija?`Hola, ${e.nombre}. Aquí ves únicamente tus citas de muestra.`:'Consulta citas pendientes y confirmadas por estilista.')+`<div class="stack"><div class="card filters">${fija?'':selector('Estilista','persona',estilistas.map(p=>[p.id,p.nombre]),e.id)}${input('Fecha de referencia','fecha','date',fecha)}${selector('Vista','modo',[['semana','Semana'],['dia','Día']],modo)}</div><section class="card calendar-card"><div class="panel-title"><h2>${e.nombre} · ${e.tipo}</h2><span class="status">${lista.filter(c=>c.estado==='Pendiente').length} por confirmar</span></div><div class="table-scroll calendar" tabindex="0" role="region" aria-label="Calendario por horas"><table class="${modo==='dia'?'day':''}"><thead><tr><th scope="col">Hora</th>${columnas.join('')}</tr></thead><tbody>${filas}</tbody></table></div></section></div>`;
@@ -75,12 +75,12 @@ function recibidas(){
   ]));
 }
 function configurar(){
-  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>');
+  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo();
 }
 const vistas={
   inicio:dashboard,citas:id=>agenda(sesionAdmin(),id),calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,stock:stockTotal,
   pedidos:()=>titulo('Pedidos','Compras en línea y seguimiento de pagos de muestra.')+caja('Pedidos recientes',tablaPedidos()),
-  clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,usuarios:usuariosPanel
+  clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,usuarios:usuariosPanel,campanas:controlCampanas,operacion:()=>operacionSalon('operacion'),insumos:()=>operacionSalon('insumos'),control:()=>operacionSalon('control'),ausencias
 };
 function render(enfocar=false){
   const [solicitada,id]=location.hash.slice(1).split('/'), cuenta=sesionAdmin();
@@ -104,6 +104,11 @@ document.addEventListener('click',e=>{
   const perfil=e.target.closest('[data-perfil]');
   if(perfil){const c=cuentasPanel.find(x=>x.id===perfil.dataset.perfil), f=document.querySelector('[data-form=ingreso]');f.elements.correo.value=c.email;f.elements.password.value=clavePublica;f.querySelector('button').focus();return;}
   if(e.target.closest('[data-demo]'))aviso();
+  if(e.target.closest('[data-validar-referido]')&&sesionAdmin()?.rol==='administracion'){
+    const estado=negocioDemo(), r=estado.referidos.find(x=>x.estado==='Pendiente');
+    if(r){r.estado='Primera visita validada';if(guardarNegocio(estado,'Primera visita referida validada',sesionAdmin().nombre)){render(true);aviso('Primera visita validada (muestra).');}}
+    return;
+  }
   const resena=e.target.closest('[data-resena]');
   if(resena){
     if(puedeAbrir(sesionAdmin(),'resenas')){guardarPestana('moderacion',{...(leerPestana('moderacion')??{}),[resena.dataset.resena]:resena.value});render(true);aviso('Moderación de muestra aplicada en esta pestaña.');}
@@ -112,6 +117,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.type==='search')filtrarListado(e.target.form);});
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.name==='dia_corte'&&t.value){corteDia=t.value;render();document.querySelector('[name=dia_corte]').focus();return;}
   if(t.form?.id==='filtros-stock'){filtrarListado(t.form);return;}
   if(t.name==='horario'){location.hash='horarios/'+t.value;return;}
   if(['persona','modo','fecha'].includes(t.name)){
@@ -138,6 +144,7 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='ingreso'){ingresarPanel(f);return;}
   if(!sesionAdmin())return;
   if(f.elements.cfdi&&puedeAbrir(sesionAdmin(),'configuracion'))guardarPestana('cfdi',f.elements.cfdi.checked);
+  if(f.dataset.form==='negocio'){accionNegocio(f);return;}
   if(f.dataset.form==='usuario'){guardarUsuarioPanel(f);return;}
   if(f.dataset.form==='venta'&&puedeAbrir(sesionAdmin(),'mostrador')){registrarVenta(f);return;}
   if(f.elements.monto?.required&&Number(f.elements.monto.value)>Number(f.elements.precio.value)){aviso('El anticipo no puede superar el precio del producto.');f.elements.monto.focus();return;}

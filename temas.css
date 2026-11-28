@@ -74,7 +74,14 @@ h3{font-size:1.42rem;letter-spacing:-.035em}
 .reviews{background:var(--soft);border-color:var(--line)}
 .footer{background:var(--white);color:var(--ink);border-top:1px solid var(--line)}
 .footer p{color:var(--muted)}
-.footer-grid{grid-template-columns:.65fr 1.25fr 1.2fr}
+.footer-grid{grid-template-columns:.55fr 1.15fr 1fr 1fr}
+#firma{width:100%;max-width:480px;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--soft);touch-action:none;display:block;margin:.5rem 0}
+#firma-estado{min-height:1.5em}
+#canje-estado:empty{display:none}
+.compartir-enlace:not([hidden]){display:inline-block}
+.comparacion-galeria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.5rem}
+.comparacion-galeria figure{margin:0;font-size:.75rem;color:var(--muted)}
+.work-card .comparacion-galeria figure:first-child img{filter:grayscale(.85) saturate(.35)}
 .temas-control{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.55rem}
 .temas-control button{min-height:34px;padding:.22rem .62rem;font-size:.7rem}
 .temas-control button[aria-pressed=true]{background:var(--solid);color:var(--on-solid)}

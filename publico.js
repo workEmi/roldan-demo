@@ -31,16 +31,17 @@ function sesion(registro){
   return pagina(encabezado('TU CUENTA',registro?'Crear cuenta':'Inicia sesión','Demostración sin autenticación. No uses tu contraseña real.')+`<div class="card narrow stack"><form class="stack" data-form="demo">${registro?'<label>Nombre<input autocomplete="name" required></label>':''}<label>Correo electrónico<input type="email" autocomplete="email" required></label><label>Contraseña de muestra<input type="password" autocomplete="${registro?'new-password':'current-password'}" ${registro?'minlength="10" pattern="(?=.*[a-zA-Z])(?=.*[0-9]).{10,}" title="Mínimo 10 caracteres con letras y números"':''} required></label>${registro?'<small>Usa al menos 10 caracteres, con letras y números. No escribas una contraseña real.</small>':''}<button>${registro?'Crear cuenta':'Ingresar'}</button></form><a class="text-link" href="#${registro?'sesion':'registro'}">${registro?'Ya tengo cuenta':'Crear una cuenta'} ↗</a><a href="admin/#acceso-estilista">Acceso para estilistas (demo)</a></div>`);
 }
 function misCitas(){
-  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+notaSinConexion()+`<div class="detail-grid"><article class="card stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>${resumenCitaDemo()}</p>${navigator.onLine?accionesCita():''}<a class="text-link" href="#recordatorio">Ver recordatorio de 24 horas ↗</a><a class="text-link" href="#encuesta">Contar cómo me fue en una visita ↗</a></article><div class="stack">${tarjetaLealtad()}<a class="text-link" href="#lealtad">Ver niveles y beneficios ↗</a></div></div>`);
+  return pagina(encabezado('TU AGENDA','Mis citas','Ejemplo de cómo se mostrarán tus próximas citas.')+notaSinConexion()+`<div class="detail-grid"><article class="card stack"><span class="status">Pendiente</span><h2>Manicure en gel</h2><p>${resumenCitaDemo()}</p>${navigator.onLine?accionesCita():''}<a class="text-link" href="#recordatorio">Ver recordatorio de 24 horas ↗</a><a class="text-link" href="#encuesta">Contar cómo me fue en una visita ↗</a><a class="text-link" href="#consentimiento">Consentimiento para servicio químico ↗</a><a class="text-link" href="#retoque">Ver ejemplo de aviso de retoque ↗</a><a class="text-link" href="#cumple">Ver ejemplo de cupón de cumpleaños ↗</a></article><div class="stack">${tarjetaLealtad()}<a class="text-link" href="#lealtad">Ver niveles y beneficios ↗</a></div></div>${saldoPaquetes()}`);
 }
 function render({enfocar=false}={}){
   const [ruta,id]=location.hash.slice(1).split('/');
   const vistas={'tienda':()=>tienda(id),'carrito':()=>carrito(false),'pago':()=>carrito(true),'sesion':()=>sesion(false),'registro':()=>sesion(true),'mis-citas':misCitas,'agendar':()=>agendar(id),'cotizar':()=>cotizar(id),
-    contacto:contactoPublico,espera:listaEspera,encuesta,recordatorio,confirmar:()=>gestionarCita(ruta),reprogramar:()=>gestionarCita(ruta),cancelar:()=>gestionarCita(ruta),lealtad,galeria:()=>galeria(id)};
+    servicios:()=>beneficios('servicios'),invita:()=>beneficios('invita'),regalos:()=>beneficios('regalos'),temporada:()=>beneficios('temporada'),membresias:()=>beneficios('membresias'),retoque:()=>correoClub('retoque'),cumple:()=>correoClub('cumple'),consentimiento,contacto:contactoPublico,espera:listaEspera,encuesta,recordatorio,confirmar:()=>gestionarCita(ruta),reprogramar:()=>gestionarCita(ruta),cancelar:()=>gestionarCita(ruta),lealtad,galeria:()=>galeria(id)};
   main.innerHTML=(Object.hasOwn(vistas,ruta)?vistas[ruta]:inicio)();
   document.querySelector('#bolsa').textContent='Bolsa'+(bolsa.size?' ('+[...bolsa.values()].reduce((a,b)=>a+b,0)+')':'');
   document.querySelectorAll('.topbar nav a').forEach(a=>{if(a.hash==='#'+ruta)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   if(ruta==='cotizar' && id==='unas') prepararLienzo();
+  if(ruta==='consentimiento') prepararFirma();
   if(enfocar){
     const h=main.querySelector('h1');h.setAttribute('tabindex','-1');h.focus({preventScroll:true});
     window.scrollTo(0,0);
@@ -54,6 +55,10 @@ window.addEventListener('offline',actualizarCitasConRed);
 document.addEventListener('click', e=>{
   if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
   const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.club){accionClub(b.dataset.club,b.value);return;}
+  if(b.hasAttribute("data-compartir")){compartirTrabajo(b);return;}
+  if(b.hasAttribute("data-limpiar-firma")){reiniciarFirma();return;}
+  if(b.hasAttribute("data-teclado-firma")){firmaTeclado();return;}
   if(b.dataset.add){
     const id=b.dataset.add,p=productos.find(x=>x.id===id);
     if((bolsa.get(id)||0)>=p.stock){aviso('No hay más unidades disponibles en esta muestra.');return;}
@@ -78,6 +83,8 @@ document.addEventListener('submit', e=>{
   if(f.dataset.form==='reserva') reservar(f);
   else if(f.dataset.form==='cotizacion') avanzarCotizacion(f);
   else if(f.dataset.form==='personal') abrirCotizacionPersonal(f);
+  else if(f.dataset.form==='canje') canjearRegalo(f);
+  else if(f.dataset.form==='consentir') guardarConsentimiento(f);
   else if(f.dataset.form==='encuesta') enviarEncuesta(f);
   else if(f.dataset.form==='espera'&&navigator.onLine){f.reset();aviso('Inscripción de muestra. Si se liberara un horario, recibirías un aviso. No se envió nada.');}
   else aviso();

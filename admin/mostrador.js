@@ -42,7 +42,7 @@ function registrarVenta(f){
   const {producto,cantidad,metodo}=Object.fromEntries(new FormData(f)), unidades=Number(cantidad);
   if(!productos.some(p=>p.id===producto)||!Number.isInteger(unidades)||unidades<1||unidades>99)return;
   const caja=estadoCaja();
-  caja.pendientes.push({folio:crypto.randomUUID(),producto,cantidad:unidades,metodo});
+  caja.pendientes.push({folio:crypto.randomUUID(),producto,cantidad:unidades,metodo,fecha:fechaClave(fechaAux(0)),total:productos.find(p=>p.id===producto).precio*unidades});
   if(!guardarLocal('mostrador',caja)){aviso('No se pudo guardar el ticket en esta PC. Comprueba que el navegador permita almacenamiento local.');return;}
   if(navigator.onLine)simularSync();else aviso('Ticket de muestra guardado en esta PC. Se sincronizará al volver internet.');
   render(true);

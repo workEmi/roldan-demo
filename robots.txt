@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /roldan-demo/admin/
+Sitemap: https://workemi.github.io/roldan-demo/sitemap.xml

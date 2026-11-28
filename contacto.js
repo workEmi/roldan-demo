@@ -12,7 +12,7 @@ function contactoPublico(){
   return pagina(encabezado('ROLDAN SALONES','Contacto','Dirección, teléfono y perfiles ilustrativos; no son canales verificados del salón.')+
     `<section class="card stack narrow"><h2>Habla con el salón</h2><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX.</p>
     <div class="actions"><a class="button" href="tel:${contactoSalon.telefono}">Llamar · ${contactoSalon.visible}</a>${botonWhatsApp()}</div>
-    <div class="actions"><a class="text-link" href="${contactoSalon.instagram}" target="_blank" rel="noopener noreferrer">Instagram (muestra)</a><a class="text-link" href="${contactoSalon.facebook}" target="_blank" rel="noopener noreferrer">Facebook (muestra)</a></div></section>`);
+    <div class="actions"><a class="text-link" href="${contactoSalon.instagram}" target="_blank" rel="noopener noreferrer">Instagram (muestra)</a><a class="text-link" href="${contactoSalon.facebook}" target="_blank" rel="noopener noreferrer">Facebook (muestra)</a></div>${mapaNegocio()}</section>`);
 }
 function listaEspera(){
   return pagina(encabezado('AGENDA DE MUESTRA','Lista de espera','Si no encuentras horario, ensaya cómo pedir un aviso cuando se libere un espacio.')+
