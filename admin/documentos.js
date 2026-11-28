@@ -24,12 +24,12 @@ function datosReporte(tipo,u){
   const e=negocioDemo(), propias=muestraCitas().filter(c=>u.rol!=='estilista'||u.estilista===c.estilista);
   switch(tipo){
     case 'cortes':return [['Día','Servicios MXN','Mostrador MXN','Total MXN'],e.cierres.map(c=>[c.dia,c.servicios,c.pos,c.servicios+c.pos])];
-    case 'ventas':return [['Folio','Fecha','Concepto','Importe MXN','Método','Estado'],[
-      ...Object.entries(estadoCaja()).flatMap(([estado,ts])=>ts.map(t=>[t.folio,t.fecha??'',productos.find(p=>p.id===t.producto)?.nombre,t.total??'',t.metodo,estado])),
-      ...(u.rol==='administracion'?e.movimientos.map(m=>[m.cita,m.fecha,nombreServicio(m.servicio),m.neto,'','Servicio registrado']):[])
+    case 'ventas':return [['Folio','Fecha','Concepto','Importe MXN','Método','Estado','Propina MXN'],[
+      ...Object.entries(estadoCaja()).flatMap(([estado,ts])=>ts.map(t=>[t.folio,t.fecha??'',productos.find(p=>p.id===t.producto)?.nombre,t.total??'',t.metodo,estado,t.propina??0])),
+      ...(u.rol==='administracion'?e.movimientos.map(m=>[m.cita,m.fecha,nombreServicio(m.servicio),m.neto,'','Servicio registrado',0]):[])
     ]];
     case 'pedidos':return [['Folio','Cliente','Importe MXN','Método','Estado'],pedidos.map(p=>[p.id,p.cliente,p.total,p.metodo,p.estado])];
-    case 'inventario':return [['SKU','Producto','Variante','Categoría','Stock'],variantesStock.map(v=>[v.sku,v.nombre,v.variante,v.categoria,v.stock])];
+    case 'inventario':return [['SKU','Producto','Variante','Categoría','Stock'],stockOperativo().map(v=>[v.sku,v.nombre,v.variante,v.categoria,v.stock])];
     case 'clientes':return [['Nombre','Teléfono','Correo'],clientas.map(c=>[c.nombre,c.telefono,c.email])];
     case 'citas':return [['Folio','Fecha','Hora','Estilista','Servicio','Estado'],propias.map(c=>[c.id,c.fecha,c.hora,nombreEstilista(c.estilista),nombreServicio(c.servicio),c.estado])];
     case 'comisiones':return [['Fecha','Estilista','Cita','Comisión MXN'],e.movimientos.map(m=>[m.fecha,nombreEstilista(m.estilista),m.cita,m.comision])];

@@ -16,7 +16,7 @@ function resultadosClientas(consulta=''){
     (coincidencias.length?tabla(['Clienta','Teléfono','Correo','Lealtad','Acción'],coincidencias.map(c=>[c.nombre,c.telefono,c.email,c.puntos+' puntos',enlace('clientes/'+c.id,'Ver ficha ↗')])):'<p>No encontramos clientas con esa búsqueda.</p>');
 }
 function stockTotal(){
-  return titulo('Inventario','Consulta el stock de todos los productos y variantes, incluidas las agotadas.','<a class="button secondary" href="#productos">Editar productos</a>')+
+  return titulo('Inventario','Consulta el stock de todos los productos y variantes, incluidas las agotadas.',(puedeAbrir(sesionAdmin(),'productos')?'<a class="button secondary" href="#productos">Editar productos</a> ':'')+(puedeAbrir(sesionAdmin(),'compras')?'<a class="button" href="#compras">Compras y conteo</a>':''))+
     `<section class="card stack"><form id="filtros-stock" class="filters filtros-listado" role="search">
       <label>Buscar producto o SKU<input name="busqueda" type="search" placeholder="Nombre, variante o SKU"></label>
       ${selector('Categoría','categoria',[['','Todas'],['Cabello','Cabello'],['Uñas','Uñas']])}
@@ -25,7 +25,7 @@ function stockTotal(){
     </form><div id="resultados-stock">${resultadosStock()}</div></section>`;
 }
 function resultadosStock({busqueda:consulta='',categoria='',disponibilidad='',orden='producto'}={}){
-  const q=busqueda(consulta), filas=variantesStock.filter(v=>
+  const q=busqueda(consulta), filas=stockOperativo().filter(v=>
     (!categoria||v.categoria===categoria)&&
     (disponibilidad==='bajo'?v.stock>0&&v.stock<=3:disponibilidad==='agotado'?v.stock===0:disponibilidad==='disponible'?v.stock>0:true)&&
     busqueda(v.nombre+' '+v.sku+' '+v.variante).includes(q)

@@ -23,13 +23,13 @@ const escribirSesion=(nombre,valor)=>{
 let cuentasPanel=leerSesion('cuentas')??cuentasIniciales;
 function sesionAdmin(){
   const id=leerSesion('sesion-admin');
-  return cuentasPanel.find(c=>c.activa&&c.id===id);
+  return sesionVigenteDemo()?.cuenta===id?cuentasPanel.find(c=>c.activa&&c.id===id):undefined;
 }
 function puedeAbrir(cuenta,ruta,id){
   if(!cuenta)return false;
   if(cuenta.rol==='administracion')return true;
   if(ruta==='mi-calendario'&&id&&cuenta.estilista!==id)return false;
-  return permisosPanel[cuenta.rol]?.includes(ruta)??false;
+  return permisosGuardados(cuenta.rol).includes(ruta);
 }
 function accesoPanel(){
   return titulo('Inicia sesión en el panel','Selecciona un perfil ficticio para explorar los permisos del salón.')+
@@ -44,8 +44,12 @@ function ingresarPanel(f){
   const d=new FormData(f), correo=d.get('correo').trim().toLowerCase(), cuenta=cuentasPanel.find(c=>c.activa&&c.email===correo);
   if(!cuenta||d.get('password')!==clavePublica){aviso('Correo o contraseña de muestra incorrectos.');return;}
   f.reset();
-  if(!escribirSesion('sesion-admin',cuenta.id)){aviso('El navegador no permite guardar la sesión de muestra.');return;}
-  aviso('');
+  if(cuenta.rol==='administracion'&&ajustesProteccion().totp){pendienteTotp={cuenta,vence:Date.now()+120000,intentos:0};render(true);return;}
+  completarEntradaPanel(cuenta);
+}
+function completarEntradaPanel(cuenta){
+  if(!registrarDispositivo(cuenta)||!escribirSesion('sesion-admin',cuenta.id)){aviso('El navegador no permite guardar la sesión de muestra.');return;}
+  programarInactividad();aviso('');
   if(puedeAbrir(cuenta,'mostrador'))simularSync();
   if(!location.hash||['#ingresar','#acceso-estilista'].includes(location.hash))location.hash=inicioPanel[cuenta.rol];
   else render(true);
@@ -71,7 +75,7 @@ function usuariosPanel(id){
     ['Descargas','Todas','Solo sus módulos','Solo sus citas']
   ]);
   return titulo('Usuarios y roles','Da de alta, desactiva y asigna permisos a cuentas de muestra.','<a class="button" href="#usuarios/nuevo">+ Nuevo usuario</a>')+
-    `<div class="stack">${caja('Cuentas',tabla(['Usuario','Correo','Rol','Estado','Acción'],cuentasPanel.map(c=>[escapar(c.nombre),escapar(c.email),rolesPanel[c.rol],estatus(c.activa?'Activa':'Inactiva'),enlace('usuarios/'+c.id,'Editar')])))}${caja('Permisos por rol',matriz)}</div>`;
+    `<div class="stack">${caja('Cuentas',tabla(['Usuario','Correo','Rol','Estado','Acción'],cuentasPanel.map(c=>[escapar(c.nombre),escapar(c.email),rolesPanel[c.rol],estatus(c.activa?'Activa':'Inactiva'),enlace('usuarios/'+c.id,'Editar')])))}${caja('Permisos base por rol',matriz)}${permisosEditor()}</div>`;
 }
 function guardarUsuarioPanel(f){
   const actual=sesionAdmin();

@@ -56,7 +56,7 @@ function gruposCot(tipo){
 function prepararCotizacion(tipo){
   cot={tipo:Object.hasOwn(preguntas,tipo)?tipo:null,paso:0,respuestas:{},foto:null,color:'#b63577',puntos:[],lectura:0,editando:false};
 }
-function calcularCot(tipo,r){
+function calcularCot(tipo,r,estilista){
   const filas=[],notas=[];
   const agregar=(nombre,datos)=>{if(datos.some(Boolean))filas.push({nombre,datos});};
   const cabello=tipo==='cabello';
@@ -97,6 +97,8 @@ function calcularCot(tipo,r){
     if(r.estado==='Posible hongo, infección o lesión'){revision=true;sinServicio=true;notas.push('No se aplica producto sobre una posible infección o lesión. Consulta a un profesional de salud antes de agendar; la demo no hace diagnósticos.');}
     if(!notas.length)notas.push('Precios de referencia. El material, diseño y tiempo se confirman en el salón.');
   }
+  const ajuste=factorEstilista(estilista)-1;
+  if(ajuste&&!sinServicio){const base=filas.reduce((t,f)=>[t[0]+f.datos[0],t[1]+f.datos[1]],[0,0]);agregar('Ajuste de tarifa por estilista',[Math.round(base[0]*ajuste),Math.round(base[1]*ajuste),0,0]);}
   const total=filas.reduce((sum,{datos})=>sum.map((n,i)=>n+datos[i]),[0,0,0,0]);
   return {filas,total,notas,sesiones,revision,sinServicio,sinPrecio:sinServicio||(cabello&&!tecnicasCabello[r.servicio])};
 }
@@ -124,8 +126,8 @@ function cotizar(tipo){
     cuerpo=`<form class="stack" data-form="cotizacion">${selectorFoto('foto-cot','Foto de referencia (opcional)')}<p class="note">La foto permanece en esta pestaña. No se guarda ni se sube.</p>${visual?`<label>Ajustar color<input id="tono-cot" type="color" value="${color}"></label><div class="card canvas-card"><p id="lienzo-ayuda">Tras subir una foto, marca cada uña con clic o con las flechas y Enter. La simulación es aproximada.</p><canvas id="lienzo" width="520" height="300" tabindex="0" aria-label="Vista previa de esmalte" aria-describedby="lienzo-ayuda"></canvas><button id="limpiar-lienzo" class="secondary" type="button">Limpiar marcas</button></div>`:`<img id="foto-previa" class="preview" ${foto?'src="'+foto.src+'"':'hidden'} alt="Foto de referencia seleccionada">`}<button>Ver estimado →</button></form>`;
   }else{
     titulo='Tu estimado';
-    const e=calcularCot(tipo,r),[a,b,j,k]=e.total;
-    cuerpo=`<div class="card stack"><span class="eyebrow">PRECIO ORIENTATIVO · MXN</span>
+    const e=calcularCot(tipo,r,cot.estilista),[a,b,j,k]=e.total;
+    cuerpo=`<div class="card stack"><span class="eyebrow">PRECIO ORIENTATIVO · MXN</span><label>Estilista<select name="estilista_cot"><option value="">Tarifa base</option>${estilistas.filter(x=>x.tipo===(unas?'Uñas':'Cabello')).map(x=>'<option value="'+x.id+'" '+(cot.estilista===x.id?'selected':'')+'>'+x.nombre+'</option>').join('')}</select></label>
       ${e.sinPrecio?'<h2>Requiere valoración</h2><p>No mostramos un precio automático para este caso.</p>':`<p class="quote-price">${dinero(a)}–${dinero(b)}${unas?'':' / sesión'}</p><p><strong>Duración:</strong> ${j}–${k} min${unas?'':' por sesión · sesiones estimadas: '+e.sesiones[0]+'–'+e.sesiones[1]}</p><dl class="desglose">${e.filas.map(f=>`<dt>${f.nombre}</dt><dd>${dinero(f.datos[0])}–${dinero(f.datos[1])}</dd>`).join('')}</dl>`}
       <ul class="nota-cotizacion">${e.notas.map(n=>`<li>${n}</li>`).join('')}</ul>
       ${visual&&!e.sinServicio?'<canvas id="lienzo" width="520" height="300" aria-label="Vista previa orientativa"></canvas>':''}
@@ -137,14 +139,14 @@ function cotizar(tipo){
 const estimadosGuardados=()=>leerPestana('estimados')??[];
 function guardarEstimado(){
   if(!Object.hasOwn(preguntas,cot.tipo)||cot.paso<=gruposCot(cot.tipo).length)return;
-  const e=calcularCot(cot.tipo,cot.respuestas),unas=cot.tipo==='unas';
+  const e=calcularCot(cot.tipo,cot.respuestas,cot.estilista),unas=cot.tipo==='unas';
   const servicio=e.revision?null:unas?(['Acrílico','Polygel'].includes(cot.respuestas.tipo)?'acrilico':'manicure'):'color';
-  const estimado={tipo:cot.tipo,servicio,rango:e.sinPrecio?'Requiere valoración':dinero(e.total[0])+'–'+dinero(e.total[1])};
+  const estimado={id:crypto.randomUUID(),tipo:cot.tipo,servicio,estilista:cot.estilista,rango:e.sinPrecio?'Requiere valoración':dinero(e.total[0])+'–'+dinero(e.total[1])};
   if(guardarPestana('estimados',[...estimadosGuardados(),estimado].slice(-5)))aviso('Estimado disponible en Mis citas de esta pestaña. No se guardó la foto.');
 }
 function citasEstimadas(){
   const lista=estimadosGuardados();
-  return lista.length?'<section class="card stack"><h2>Estimados guardados</h2>'+lista.map(e=>'<p>'+ (e.tipo==='unas'?'Uñas':'Cabello')+' · '+e.rango+' · '+(e.servicio?'<a href="#agendar/'+e.servicio+'">Agendar con este servicio ↗</a>':'<a href="#cotizar/personalizada">Pedir valoración ↗</a>')+'</p>').join('')+'</section>':'';
+  return lista.length?'<section class="card stack"><h2>Estimados guardados</h2>'+lista.map(e=>'<p>'+ (e.tipo==='unas'?'Uñas':'Cabello')+' · '+e.rango+' · '+(e.servicio?'<a href="#agendar/'+(e.id?'estimado-'+e.id:e.servicio)+'">Convertir estimado en cita ↗</a>':'<a href="#cotizar/personalizada">Pedir valoración ↗</a>')+'</p>').join('')+'</section>':'';
 }
 function avanzarCotizacion(form){
   const grupo=gruposCot(cot.tipo)[cot.paso];

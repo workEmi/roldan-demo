@@ -14,26 +14,45 @@ function recordatorio(){
   return pagina(encabezado('24 HORAS ANTES','Recordatorio de cita','Vista previa de un correo. Esta demo no envía mensajes.')+
     `<article class="card email narrow stack"><span class="eyebrow">CORREO DE MUESTRA</span><p><strong>Para:</strong> sofia@example.com<br><strong>Asunto:</strong> Te esperamos mañana en Roldan Salones</p><h2>Hola, Sofía.</h2><p>${resumenCitaDemo()}</p><p>Av. Jardín Rosa 124, Col. Del Valle, CDMX (de muestra).</p><p><strong>Confirma tu asistencia</strong> para conservar el horario de muestra.</p>${accionesCita()}<p><a href="${enlaceWhatsApp('Hola, quiero revisar mi cita de muestra en Roldan Salones.')}" target="_blank" rel="noopener">Escribir por WhatsApp ↗</a></p></article><article class="card email narrow stack"><span class="eyebrow">2 HORAS ANTES · MUESTRA</span><h2>Tu cita está cerca</h2><p>${resumenCitaDemo()}</p><a href="#ubicacion">Ver dirección y horario ↗</a></article>`);
 }
-function gestionarCita(tipo){
+function gestionarCita(tipo,id){
+  const local=id&&historialReservas().find(c=>c.id===id&&c.estado!=='Cancelada');
+  if(id&&!local)return pagina(encabezado('TU AGENDA','Cita no disponible')+'<a href="#mis-citas">Volver a mis citas</a>');
   const cambio=tipo==='reprogramar', confirmar=tipo==='confirmar', titulo=cambio?'Reprogramar cita':confirmar?'Confirmar cita':'Cancelar cita';
   let cuerpo;
   if(!navigator.onLine)cuerpo='<p class="note">Estás sin conexión. Para confirmar, reprogramar o cancelar una cita necesitas internet.</p>';
   else if(gestion.terminado)cuerpo=`<div class="note" role="status">${cambio?'Nuevo horario de muestra: '+fechaTexto(gestion.dia)+' · '+gestion.hora+' h.':confirmar?'Confirmación de muestra.':'Cancelación de muestra.'} No se cambió una cita real.</div>`;
   else if(cambio){
-    const {dia,hora}=gestion,e=estilistas[0],s=servicios[0],c=citaDemo();
+    const {dia,hora}=gestion,e=estilistas.find(e=>e.id===local?.estilista)??estilistas[0],base=servicios.find(s=>s.id===local?.servicio)??servicios[0],s={...base,minutos:local?.minutos??base.minutos},c=local?.turnos[0]??citaDemo();
+    const disponibles=d=>horariosCambioCita(e,s,d,local,c);
     cuerpo=hora?`<p>${fechaTexto(dia)} · ${hora} h</p><button data-gestion="aplicar">Simular cambio de horario</button>`:dia
-      ? opcionesCita('gestion-hora',horasLibres(e,s,dia).filter(h=>fechaClave(dia)!==c.fecha||h!==c.hora).map(h=>[h,h+' h','']))
-      : opcionesCita('gestion-dia',diasCita.filter(d=>horasLibres(e,s,d).some(h=>fechaClave(d)!==c.fecha||h!==c.hora)).map(d=>[fechaClave(d),fechaTexto(d),'']));
+      ? opcionesCita('gestion-hora',disponibles(dia).map(h=>[h,h+' h','']))
+      : opcionesCita('gestion-dia',diasCita.filter(d=>disponibles(d).length).map(d=>[fechaClave(d),fechaTexto(d),'']));
     if(dia&&!gestion.terminado)cuerpo+='<button class="secondary" data-gestion="atras">← Elegir otro día</button>';
   }else cuerpo=`<p>${confirmar?'¿Confirmas que vendrás?':'¿Quieres cancelar esta cita?'}</p><button data-gestion="aplicar">${confirmar?'Simular confirmación':'Simular cancelación'}</button>`;
-  return pagina(`<div class="flow">${encabezado('GESTIÓN DE MUESTRA',titulo,resumenCitaDemo())}<div class="stack">${cuerpo}<a class="button secondary" href="#mis-citas">Volver a mis citas</a></div></div>`);
+  return pagina(`<div class="flow">${encabezado('GESTIÓN DE MUESTRA',titulo,local?'Serie o cita guardada en esta pestaña':resumenCitaDemo())}<div class="stack">${cuerpo}<a class="button secondary" href="#mis-citas">Volver a mis citas</a></div></div>`);
+}
+function fechasCambioCita(dia,c){
+  return Array.from({length:c.turnos.length},(_,i)=>{const d=new Date(dia);d.setDate(d.getDate()+7*c.semanas*i);return d;});
+}
+function horariosCambioCita(e,s,d,local,c){
+  const agenda=disponibilidadPublica(local?[local.id]:[]);
+  return horasLibres(e,s,d,agenda).filter(h=>(fechaClave(d)!==c.fecha||h!==c.hora)&&(!local||fechasCambioCita(d,local).every(dia=>horasLibres(e,s,dia,agenda).includes(h))));
 }
 function avanzarGestion(paso,valor){
   if(!navigator.onLine){render({enfocar:true});return;}
   if(paso==='gestion-dia')gestion.dia=diasCita.find(d=>fechaClave(d)===valor);
   if(paso==='gestion-hora')gestion.hora=valor;
   if(paso==='atras')gestion={};
-  if(paso==='aplicar')gestion.terminado=true;
+  if(paso==='aplicar'){
+    const [,id]=location.hash.slice(1).split('/');
+    if(id){
+      const lista=historialReservas(), c=lista.find(x=>x.id===id&&x.estado!=='Cancelada'),{dia,hora}=gestion;
+      if(!c||!dia||!horariosCambioCita(estilistas.find(e=>e.id===c.estilista),{minutos:c.minutos},dia,c,c.turnos[0]).includes(hora)){aviso('El horario dejó de estar disponible.');return;}
+      const cambio={...c,estado:'Pendiente',turnos:fechasCambioCita(dia,c).map(d=>({fecha:fechaClave(d),hora}))};
+      if(!guardarPestana('reservas-v2',lista.map(x=>x.id===id?cambio:x))){aviso('No se pudo guardar el cambio de muestra.');return;}
+    }
+    gestion.terminado=true;
+  }
   render({enfocar:true});
 }
 function tarjetaLealtad(){

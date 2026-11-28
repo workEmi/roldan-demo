@@ -2,7 +2,11 @@
   "name": "Roldan Salones · Demo",
   "short_name": "Roldan",
   "lang": "es-MX",
-  "start_url": "./admin/",
+  "start_url": "./",
+  "shortcuts": [
+    {"name": "Agendar cita", "url": "./#agendar"},
+    {"name": "Recepción", "url": "./admin/#mostrador"}
+  ],
   "scope": "./",
   "display": "standalone",
   "background_color": "#fcf8f9",

@@ -13,7 +13,7 @@ function controlCampanas(){
     '<div class="board">'+formNegocio('campanas','<h2>Paquetes de temporada</h2>'+campanas.map(c=>check(c.titulo+' · '+dinero(c.precio),c.id,e.campanas[c.id]!==false)).join(''))+
     caja('Referidos',tablaSi(['Código','Estado','Acción'],e.referidos.map(x=>[x.codigo,x.estado,x.estado==='Pendiente'?'<button class="secondary compact" data-validar-referido>Validar primera visita</button>':'—'])))+
     caja('Tarjetas de regalo',tablaSi(['Código','Saldo'],e.regalos.map(g=>[g.codigo,dinero(g.saldo)])))+
-    caja('Membresías y prepagados',tablaSi(['Plan','Visitas restantes'],e.planes.map(p=>[planes.find(x=>x.id===p.id).titulo,p.saldo])))+'</div>';
+    caja('Membresías y prepagados',tablaSi(['Plan','Visitas restantes'],e.planes.map(p=>[planes.find(x=>x.id===p.id).titulo,p.saldo])))+'</div>'+formCampanaCorreo();
 }
 function detallePrevencion(c){
   if(!['administracion','estilista'].includes(sesionAdmin()?.rol))return '';

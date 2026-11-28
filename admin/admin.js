@@ -3,8 +3,8 @@
 const main=document.querySelector('main');
 const rutas=[
   ['inicio','Vista general'],['hoy','Hoy'],['citas','Citas'],['calendario','Calendario'],['estilistas','Estilistas'],
-  ['horarios','Horarios'],['servicios','Servicios'],['productos','Productos'],['stock','Inventario'],['pedidos','Pedidos'],
-  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['campanas','Beneficios y campañas'],['cupones','Cupones'],['facturas','Facturas'],['descargas','Descargas'],['respaldos','Respaldos'],['operacion','Corte y metas'],['insumos','Insumos'],['ausencias','Ausencias'],['control','Bitácora y respaldos'],['configuracion','Configuración'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
+  ['horarios','Horarios'],['servicios','Servicios'],['productos','Productos'],['stock','Inventario'],['compras','Compras a proveedores'],['pedidos','Pedidos'],
+  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['campanas','Beneficios y campañas'],['cupones','Cupones'],['facturas','Facturas'],['descargas','Descargas'],['respaldos','Respaldos'],['operacion','Corte y metas'],['insumos','Insumos'],['ausencias','Ausencias'],['control','Bitácora y respaldos'],['configuracion','Configuración'],['seguridad','Seguridad y sesiones'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
 ];
 const nombresDia=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const nombreEstilista=id=>estilistas.find(x=>x.id===id)?.nombre??'';
@@ -79,10 +79,10 @@ function configurarEstilo(){
   return `<form class="card stack admin-form" data-form="estilo-sitio"><h2>Estilo del sitio</h2>${selector('Estilo predeterminado','predeterminado',Object.entries(nombresTemas),predeterminado)}${check('Permitir que las clientas elijan estilo','permitir',permitir)}<p class="note">En la demo solo afecta este navegador. Los enlaces de vista previa con ?tema= siguen funcionando.</p><button>Guardar estilo del sitio</button></form>`;
 }
 function configurar(){
-  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo()+caja('CFDI 4.0','<p>Timbrado real opcional mediante un PAC autorizado. Los folios pueden tener un costo variable. No se conecta al SAT en la demo.</p>',enlace('facturas','Ver facturas ↗'))+configurarEstilo()+configurarSucursales();
+  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo()+caja('CFDI 4.0','<p>Timbrado real opcional mediante un PAC autorizado. Los folios pueden tener un costo variable. No se conecta al SAT en la demo.</p>',enlace('facturas','Ver facturas ↗'))+configurarEstilo()+configurarSucursales()+formAusencias();
 }
 const vistas={
-  inicio:dashboard,hoy:panelHoy,citas:id=>agenda(sesionAdmin(),id),calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,stock:stockTotal,
+  inicio:dashboard,hoy:panelHoy,citas:id=>agenda(sesionAdmin(),id),calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,stock:stockTotal,compras:comprasInventario,seguridad:seguridadPanel,
   pedidos:()=>titulo('Pedidos','Compras en línea y seguimiento de pagos de muestra.')+caja('Pedidos recientes',tablaPedidos()),
   clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,usuarios:usuariosPanel,campanas:controlCampanas,cupones:gestionCupones,facturas:facturasAdmin,descargas:descargasAdmin,respaldos:respaldosAdmin,operacion:()=>operacionSalon('operacion'),insumos:()=>operacionSalon('insumos'),control:()=>operacionSalon('control'),ausencias
 };
@@ -93,7 +93,7 @@ function render(enfocar=false){
   document.querySelector('[data-salir]').hidden=!cuenta;
   document.querySelector('[data-busqueda-rapida]').hidden=!cuenta;
   document.querySelector('#menu-panel').innerHTML=rutas.filter(([r])=>puedeAbrir(cuenta,r)&&(r!=='mi-calendario'||cuenta.rol==='estilista')&&(r!=='descargas'||cuenta.rol==='administracion')).map(([r,t])=>`<a href="#${r}" ${r===ruta?'aria-current="page"':''}>${t}</a>`).join('');
-  if(!cuenta)main.innerHTML=accesoPanel();
+  if(!cuenta)main.innerHTML=pendienteTotp?lectorTotp():accesoPanel();
   else if(!puedeAbrir(cuenta,ruta,id))main.innerHTML=titulo('Acceso no disponible','Tu rol no tiene acceso a esta sección.')+enlace(inicioPanel[cuenta.rol],'Volver a mi panel ↗');
   else if(ruta==='mi-calendario')main.innerHTML=calendario(cuenta.estilista??(estilistas.some(e=>e.id===id)?id:null));
   else main.innerHTML=(Object.hasOwn(vistas,ruta)?vistas[ruta]:dashboard)(id);
@@ -108,7 +108,7 @@ let fotoUrl;
 function limpiarFoto(){if(fotoUrl){URL.revokeObjectURL(fotoUrl);fotoUrl=null;}}
 document.addEventListener('click',e=>{
   if(e.target.closest('.skip')){e.preventDefault();main.focus();return;}
-  if(e.target.closest('[data-salir]')){escribirSesion('sesion-admin',null);aviso('');if(location.hash==='#ingresar')render(true);else location.hash='ingresar';return;}
+  if(e.target.closest('[data-salir]')){cerrarSesionDemo();aviso('');if(location.hash==='#ingresar')render(true);else location.hash='ingresar';return;}
   const perfil=e.target.closest('[data-perfil]');
   if(perfil){const c=cuentasPanel.find(x=>x.id===perfil.dataset.perfil), f=document.querySelector('[data-form=ingreso]');f.elements.correo.value=c.email;f.elements.password.value=clavePublica;f.querySelector('button').focus();return;}
   const baja=e.target.closest('[data-baja-cupon]');if(baja){bajaCupon(baja.dataset.bajaCupon);return;}
@@ -151,7 +151,13 @@ document.addEventListener('submit',e=>{
   if(['filtros-clientas','filtros-stock'].includes(f.id)){e.preventDefault();filtrarListado(f);return;}
   if(!f.dataset.form)return;e.preventDefault();
   if(f.dataset.form==='ingreso'){ingresarPanel(f);return;}
+  if(f.dataset.form==='codigo-totp'){validarTotp(f);return;}
   if(!sesionAdmin())return;
+  if(['proveedor','orden-compra','conteo-stock'].includes(f.dataset.form)){operarInventario(f);return;}
+  if(['preferencias-ficha','foto-ficha'].includes(f.dataset.form)){editarFicha(f);return;}
+  if(['seguridad-demo','permisos-v2'].includes(f.dataset.form)){guardarProteccion(f);return;}
+  if(f.dataset.form==='politica-ausencias'){guardarPoliticaAusencias(f);return;}
+  if(f.dataset.form==='campana-correo'){simularCampanaCorreo(f);return;}
   if(f.dataset.form==='nueva-sucursal'){guardarSucursal(f);return;}
   if(f.dataset.form==='hoy-visita'){gestionarHoy(f);return;}
   if(f.dataset.form==='hoy-mover'){moverHoy(f);return;}
@@ -181,3 +187,4 @@ window.addEventListener('online',cambiarRed);
 window.addEventListener('offline',cambiarRed);
 if(puedeAbrir(sesionAdmin(),'mostrador'))simularSync();
 render();
+programarInactividad();

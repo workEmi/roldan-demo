@@ -14,6 +14,7 @@ function evaluarCupon(codigo,ambito,base,cliente,excluir=null){
   const c=cuponesDemo().find(c=>c.codigo===codigo), dia=fechaClave(fechaAux(0)), usos=usosCupon().filter(u=>u.codigo===codigo&&u.id!==excluir);
   if(!c?.activo)return {error:'Cupón inválido o inactivo.'};
   if((c.desde&&dia<c.desde)||(c.hasta&&dia>c.hasta))return {error:'Cupón fuera de vigencia.'};
+  if(c.invitados&&!c.invitados.includes(cliente))return {error:'Este cupón corresponde a la lista de invitación de muestra.'};
   if(c.ambito!=='ambos'&&c.ambito!==ambito)return {error:'El cupón no aplica a esta compra o cita.'};
   if(base<c.minimo)return {error:'Importe mínimo: '+monedaExacta(c.minimo)+'.'};
   if(c.maximo&&usos.length>=c.maximo)return {error:'Se alcanzó el límite de usos del cupón.'};
@@ -26,11 +27,13 @@ function usarCupon(c,cliente,previo=null){
   return guardarPestana('usos-cupon',c.codigo?[...usos,{id,codigo:c.codigo,cliente}]:usos)&&(c.codigo?id:true);
 }
 const codigoCupon=(valor='')=>`<label>Cupón (opcional)<input name="cupon" value="${escapar(valor)}" maxlength="24" autocapitalize="characters" autocomplete="off" placeholder="Código de descuento"></label>`;
-function confirmarCompra(){
+function confirmarCompra(f){
+  const propina=propinaValida(f.elements.propina.value);
+  if(propina===null){aviso('Revisa el importe de la propina.');return;}
   const precio=importeBolsa();
   if(!bolsa.size||precio.cupon.error){aviso(precio.cupon.error??'Agrega productos a tu bolsa.');return;}
   if(!usarCupon(precio.cupon,'sofia@example.com')){aviso('No pudimos guardar el canje de muestra.');return;}
-  codigoBolsa='';bolsa.clear();render({enfocar:true});aviso('Pedido de prueba registrado. No hubo cobros.');
+  codigoBolsa='';bolsa.clear();render({enfocar:true});aviso('Pedido de prueba registrado. Total de muestra hoy: '+monedaExacta(precio.hoy+propina)+(propina?' (incluye '+monedaExacta(propina)+' de propina)':'')+'. No hubo cobros.');
 }
 let codigoBolsa='';
 function importeBolsa(){
@@ -46,7 +49,7 @@ function aplicarCuponBolsa(f){
   document.querySelector('[data-form=cupon-bolsa] input')?.focus();
 }
 function cuponesPublicos(){
-  const dia=fechaClave(fechaAux(0)), ofertas=cuponesDemo().filter(c=>c.activo&&(!c.desde||c.desde<=dia)&&(!c.hasta||c.hasta>=dia));
+  const dia=fechaClave(fechaAux(0)), ofertas=cuponesDemo().filter(c=>!c.invitados&&c.activo&&(!c.desde||c.desde<=dia)&&(!c.hasta||c.hasta>=dia));
   return pagina(encabezado('BENEFICIOS ROLDAN','Cupones','Códigos de muestra para probar en la bolsa o en la agenda.')+
     '<div class="cards">'+(ofertas.map(c=>`<article class="card stack"><h2>${escapar(c.codigo)}</h2><strong>${c.tipo==='porcentaje'?c.valor+'%':monedaExacta(c.valor)} de descuento</strong><p>Mínimo ${monedaExacta(c.minimo)} · ${{producto:'Productos',servicio:'Servicios',ambos:'Productos y servicios'}[c.ambito]}</p><p>${c.hasta?'Vigente hasta '+escapar(c.hasta):'Sin fecha de vencimiento en esta muestra'} · ${c.persona?c.persona+' por clienta':'Sin límite por clienta'}</p><a class="button secondary" href="#${c.ambito==='servicio'?'agendar':'tienda'}">Ver ${c.ambito==='servicio'?'agenda':'tienda'}</a></article>`).join('')||'<p>Por ahora no hay códigos activos.</p>')+'</div><p><a href="#politicas">Consultar políticas de uso</a></p>');
 }

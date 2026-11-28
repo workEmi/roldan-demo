@@ -15,7 +15,7 @@ function mostrador(){
       ${selector('Producto','producto',productos.map(p=>[p.id,p.nombre+' · '+dinero(p.precio)]))}
       ${input('Cantidad','cantidad','number',1,'min="1" max="99" step="1" required')}
       ${selector('Método de cobro','metodo',[['efectivo','Efectivo'],['terminal','Terminal externa (solo registro)']])}
-      <button>${navigator.onLine?'Simular registro de venta':'Guardar ticket en esta PC'}</button>
+      ${campoPropina()}<button>${navigator.onLine?'Simular registro de venta':'Guardar ticket en esta PC'}</button>
     </form>
     ${pendientes.length?caja('Tickets pendientes',tabla(['Folio','Producto','Unidades'],pendientes.map(t=>[t.folio,productosPorId.get(t.producto).nombre,t.cantidad]))):''}
     ${conflictos.length?caja('Conflictos para administración',tabla(['Folio','Producto','Unidades','Acción requerida'],conflictos.map(t=>[t.folio,productosPorId.get(t.producto).nombre,t.cantidad,'Revisar stock de muestra']))):''}</div>`;
@@ -39,10 +39,10 @@ function simularSync(){
   return true;
 }
 function registrarVenta(f){
-  const {producto,cantidad,metodo}=Object.fromEntries(new FormData(f)), unidades=Number(cantidad);
-  if(!productos.some(p=>p.id===producto)||!Number.isInteger(unidades)||unidades<1||unidades>99)return;
+  const {producto,cantidad,metodo,propina:valorPropina}=Object.fromEntries(new FormData(f)), unidades=Number(cantidad), propina=propinaValida(valorPropina);
+  if(!productos.some(p=>p.id===producto)||!Number.isInteger(unidades)||unidades<1||unidades>99||propina===null)return;
   const caja=estadoCaja();
-  caja.pendientes.push({folio:crypto.randomUUID(),producto,cantidad:unidades,metodo,fecha:fechaClave(fechaAux(0)),total:productos.find(p=>p.id===producto).precio*unidades});
+  caja.pendientes.push({folio:crypto.randomUUID(),producto,cantidad:unidades,metodo,propina,fecha:fechaClave(fechaAux(0)),total:productos.find(p=>p.id===producto).precio*unidades});
   if(!guardarLocal('mostrador',caja)){aviso('No se pudo guardar el ticket en esta PC. Comprueba que el navegador permita almacenamiento local.');return;}
   if(navigator.onLine)simularSync();else aviso('Ticket de muestra guardado en esta PC. Se sincronizará al volver internet.');
   render(true);

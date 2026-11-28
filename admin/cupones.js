@@ -15,7 +15,7 @@ function guardarCuponAdmin(f){
     ![maximo,persona].every(x=>Number.isInteger(x)&&x>=0&&x<=100000)||(maximo&&persona>maximo)||(desde&&hasta&&desde>hasta)||(!id&&lista.some(c=>c.codigo===codigo))||(id&&id!==codigo)){
     aviso('Revisa código, valor, límites y fechas. El código no se puede duplicar.');return;
   }
-  const c={codigo,tipo,ambito,desde,hasta,valor,minimo,maximo,persona,activo:d.has('activo')};
+  const c={...lista.find(x=>x.codigo===id),codigo,tipo,ambito,desde,hasta,valor,minimo,maximo,persona,activo:d.has('activo')};
   if(guardarPestana('cupones',id?lista.map(x=>x.codigo===id?c:x):[...lista,c]))location.hash='cupones';
   else aviso('No se pudo guardar el cupón.');
 }
