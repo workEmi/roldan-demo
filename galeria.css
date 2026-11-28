@@ -1,0 +1,26 @@
+.expo-pasillo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(245px, min(70%,420px));gap:clamp(1rem,3vw,2.8rem);overflow:auto;scroll-snap-type:x mandatory;position:relative;padding:clamp(1rem,4vw,3rem);background:var(--soft);border:1px solid var(--line);border-radius:22px}
+.obra-marco{scroll-snap-align:center;display:grid;align-content:start;background:transparent;overflow:visible}
+.marco-arte{display:block;position:relative;overflow:hidden;background:var(--paper);border:8px solid var(--ink);border-radius:3px;box-shadow:0 12px 24px #160b182d,0 -4px 24px color-mix(in srgb,var(--pink),transparent 70%)}
+.marco-arte::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 28px #140c212f;pointer-events:none}
+.marco-arte img{display:block;transform:translateX(var(--profundidad,0)) scale(1.035);margin:0;width:100%;aspect-ratio:1.25;object-fit:cover}
+.work-card.contorno img{filter:hue-rotate(320deg) saturate(.7)}
+.work-card.seda img{filter:saturate(.57) brightness(1.12)}
+.work-card.ciruela img{filter:hue-rotate(325deg) saturate(.9) brightness(.84)}
+.placa{margin:1rem 0 .6rem;padding:.75rem 1rem!important;background:var(--white);border-left:2px solid var(--accent)}
+.placa h3{font-size:clamp(1.15rem,2vw,1.55rem)}
+.ficha-museo{margin:0;display:grid;gap:.2rem;font-size:.875rem}
+.ficha-museo div{display:grid;grid-template-columns:6.3rem 1fr;gap:.25rem}
+.ficha-museo dd{margin:0}
+.ficha-museo dt,.expo-indicacion{color:var(--muted)}
+.expo-obra{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(1rem,3vw,3rem);background:var(--paper);color:var(--ink);border:0}
+.expo-obra::backdrop{background:#150c1b}
+.expo-detalle{max-width:1200px;margin:auto;overflow:visible}
+.expo-obra .expo-controles{padding:0 0 1rem}
+.expo-obra .expo-composicion{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1rem,4vw,3.4rem);padding:0;align-items:center}
+.comparador{touch-action:pan-y}
+.antes-obra{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--antes,50%)) 0 0);border:0}
+.expo-detalle .antes-obra img{filter:grayscale(.92) brightness(.9)}
+.expo-comparar label{margin:.7rem 0}
+.expo-comparar input[type=range]{width:100%;padding:0;min-height:36px}
+@media(max-width:640px){.expo-obra .expo-composicion{grid-template-columns:1fr}.expo-pasillo{grid-auto-columns:min(85%,330px);padding:1rem}}
+@media(prefers-reduced-motion:no-preference){::view-transition-group(obra-roldan){animation-duration:.28s} .marco-arte{transition:box-shadow .22s ease}.marco-arte:is(:hover,:focus-visible){box-shadow:0 17px 30px #160b1840}}

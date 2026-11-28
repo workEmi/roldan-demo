@@ -8,7 +8,7 @@ const cuentasIniciales=[
   {id:'recepcion',nombre:'Recepción',email:'recepcion@roldan.example',rol:'recepcion',activa:true},
   ...estilistas.map(e=>({id:e.id,nombre:e.nombre,email:e.email,rol:'estilista',estilista:e.id,activa:true}))
 ];
-const permisosPanel={recepcion:['citas','clientes','mostrador','pedidos'],estilista:['mi-calendario','citas']};
+const permisosPanel={recepcion:['citas','clientes','mostrador','pedidos','descargas'],estilista:['mi-calendario','citas','descargas']};
 const inicioPanel={administracion:'inicio',recepcion:'citas',estilista:'mi-calendario'};
 const leerSesion=nombre=>{
   try{return JSON.parse(sessionStorage.getItem(claveDemo(nombre)));}catch{return null;}
@@ -67,7 +67,8 @@ function usuariosPanel(id){
     ['Citas','Todas','Todas','Solo las suyas'],
     ['Calendario','Todos','—','Solo el suyo'],
     ['Clientas, mostrador y pedidos','Sí','Sí','—'],
-    ['Inventario, reportes, operación, configuración y usuarios','Sí','—','—']
+    ['Inventario, reportes, operación, configuración y usuarios','Sí','—','—'],
+    ['Descargas','Todas','Solo sus módulos','Solo sus citas']
   ]);
   return titulo('Usuarios y roles','Da de alta, desactiva y asigna permisos a cuentas de muestra.','<a class="button" href="#usuarios/nuevo">+ Nuevo usuario</a>')+
     `<div class="stack">${caja('Cuentas',tabla(['Usuario','Correo','Rol','Estado','Acción'],cuentasPanel.map(c=>[escapar(c.nombre),escapar(c.email),rolesPanel[c.rol],estatus(c.activa?'Activa':'Inactiva'),enlace('usuarios/'+c.id,'Editar')])))}${caja('Permisos por rol',matriz)}</div>`;

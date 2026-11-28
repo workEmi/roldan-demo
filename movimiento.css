@@ -1,0 +1,36 @@
+.marca-viva{display:block;width:100%;height:auto}
+.marca-portada{position:relative;width:min(100%,335px);isolation:isolate;margin:0 0 1.1rem;color:var(--ink)}
+.marca-portada::before{content:"";position:absolute;z-index:-1;inset:-15% -11%;background:radial-gradient(ellipse at 35% 50%,var(--pink),transparent 64%);opacity:.13;pointer-events:none}
+.velo-marca{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;background:var(--paper);color:var(--ink);pointer-events:none}
+.velo-marca svg{width:min(60vw,230px)}
+.velo-marca p{font-size:.9rem;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){
+  .espiral-roldan{transform-box:fill-box;transform-origin:center}
+  .velo-marca .espiral-roldan{animation:giro-roldan .85s ease-out both}
+  .marca-portada::before{animation:brillo-roldan 1.45s ease-out both}
+  .marca-portada .marca-viva{animation:aparece-roldan .45s ease-out both}
+  main[data-entrada=texto] .page-head h1{animation:texto-roldan .26s ease-out both}
+  main[data-entrada=linea] .page-head::after{content:"";display:block;width:3rem;height:2px;margin-top:.7rem;background:var(--accent);transform-origin:left;animation:linea-roldan .36s ease-out both}
+  main[data-entrada=imagen] :is(.product-visual,.expo-pasillo){animation:imagen-roldan .34s ease-out both}
+  main[data-entrada=cifra] :is(.quote-price,.price,.card strong){animation:cifra-roldan .28s ease-out both}
+  .aparece{animation:aparece-roldan .42s var(--retraso,0ms) ease-out both}
+  button:active,.button:active{transform:translateY(1px) scale(.99)}
+  main{view-transition-name:contenido-roldan}
+  ::view-transition{pointer-events:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  ::view-transition-old(contenido-roldan){animation:salida-roldan .12s ease-in both}
+  ::view-transition-new(contenido-roldan){animation:aparece-roldan .22s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){
+  .velo-marca,.aparece,.marca-portada::before,.marca-viva{animation:none}
+  html{scroll-behavior:auto}
+}
+@keyframes texto-roldan{from{transform:translateY(.18em);opacity:.5}to{transform:translateY(0);opacity:1}}
+@keyframes linea-roldan{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes imagen-roldan{from{transform:scale(.992);opacity:.52}to{transform:scale(1);opacity:1}}
+@keyframes cifra-roldan{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes giro-roldan{from{transform:rotate(-100deg);opacity:.5}to{transform:rotate(0);opacity:1}}
+@keyframes brillo-roldan{from{transform:translateX(-8%) scale(.94);opacity:.04}45%{opacity:.48}to{transform:translateX(10%) scale(1);opacity:.13}}
+@keyframes aparece-roldan{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes salida-roldan{to{opacity:0;transform:translateY(-3px)}}
+@media(max-width:600px){.marca-portada{width:min(65vw,280px);margin-bottom:.85rem}}

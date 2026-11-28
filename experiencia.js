@@ -44,17 +44,6 @@ function lealtad(){
   return pagina(encabezado('CLUB ROLDAN','Lealtad','Acumula puntos con compras y servicios confirmados. Consulta beneficios y presenta tu tarjeta digital en recepción.')+
     `<div class="detail-grid">${tarjetaLealtad()}<div class="card stack"><h2>Cómo funciona</h2><p>Ejemplo: 1 punto por cada $20 MXN de compras o servicios confirmados. Los puntos y canjes de esta demo no son reales.</p><p>Tu próxima meta: ${nivelesLealtad[2].meta-perfilDemo.puntos} puntos para llegar a Rosa.</p></div></div><section class="gallery-section stack"><h2>Niveles y recompensas</h2><div class="cards">${nivelesLealtad.map(n=>`<article class="card stack"><span class="eyebrow">${n.meta} puntos</span><h3>${n.nombre}</h3><p>${n.recompensa}</p></article>`).join('')}</div></section>`);
 }
-const trabajos=[
-  {id:'balayage-calido',nombre:'Balayage cálido',tipo:'cabello',arte:'hero.svg',tono:'calido',detalle:'Ondas suaves y reflejos luminosos.'},
-  {id:'rosa-almendra',nombre:'Rosa almendra',tipo:'unas',arte:'galeria-unas.svg',tono:'rosa',detalle:'Esmalte rosado con brillo sutil.'},
-  {id:'ondas-ciruela',nombre:'Ondas ciruela',tipo:'cabello',arte:'hero.svg',tono:'ciruela',detalle:'Acabado brillante con un matiz ciruela.'},
-  {id:'noche-lila',nombre:'Noche lila',tipo:'unas',arte:'galeria-unas.svg',tono:'lila',detalle:'Tonos fríos y detalles perlados.'}
-];
-function galeria(filtro){
-  const activo=['cabello','unas'].includes(filtro)?filtro:'', individual=trabajos.find(w=>w.id===filtro);
-  return pagina(encabezado('INSPIRACIÓN ROLDAN','Galería de trabajos','Ilustraciones de muestra. Úsalas como referencia para tu próxima visita.')+
-    `<nav aria-label="Filtrar trabajos" class="actions gallery-filters">${[['','Todos'],['cabello','Cabello'],['unas','Uñas']].map(([id,n])=>`<a href="#galeria${id?'/'+id:''}" class="button ${activo===id?'':'secondary'}" ${activo===id?'aria-current="true"':''}>${n}</a>`).join('')}</nav><div class="cards work-grid">${trabajos.filter(t=>individual?t===individual:!activo||t.tipo===activo).map(t=>`<article class="card work-card ${t.tono}"><img src="${t.arte}" alt="" width="660" height="630"><div class="stack"><span class="eyebrow">${t.tipo==='unas'?'Uñas':'Cabello'}</span><h3>${t.nombre}</h3><p>${t.detalle}</p><details><summary>Antes y después · ilustrativo</summary><div class="comparacion-galeria"><figure><img src="${t.arte}" alt="" width="660" height="630"><figcaption>Antes · base ilustrada</figcaption></figure><figure><img src="${t.arte}" alt="" width="660" height="630"><figcaption>Después · acabado ilustrado</figcaption></figure></div></details><button class="secondary compact" type="button" data-compartir value="${t.id}">Compartir antes y después</button><a class="compartir-enlace text-link" hidden>Abrir enlace para copiar ↗</a></div></article>`).join('')}</div>`);
-}
 function resenasInicio(){
   return `<section class="reviews"><div class="wrap section"><div class="section-head"><div><span class="eyebrow">VOCES ROLDAN · RESEÑAS DE MUESTRA</span><h2>Lo que cuentan nuestras clientas.</h2></div><a class="text-link" href="#galeria">Ver la galería ↗</a></div><div class="cards">${resenasDemo().filter(r=>estadoResena(r)==='Publicada').map(r=>`<figure class="card stack"><span class="review-stars" aria-label="${r.estrellas} de 5 estrellas">${'★'.repeat(r.estrellas)}</span><blockquote>“${escapar(r.texto)}”</blockquote><figcaption>${r.nombre} · ${r.servicio}</figcaption></figure>`).join('')}</div></div></section>`;
 }

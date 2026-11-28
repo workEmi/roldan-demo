@@ -4,7 +4,7 @@ const main=document.querySelector('main');
 const rutas=[
   ['inicio','Vista general'],['citas','Citas'],['calendario','Calendario'],['estilistas','Estilistas'],
   ['horarios','Horarios'],['servicios','Servicios'],['productos','Productos'],['stock','Inventario'],['pedidos','Pedidos'],
-  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['campanas','Beneficios y campañas'],['operacion','Corte y metas'],['insumos','Insumos'],['ausencias','Ausencias'],['control','Bitácora y respaldos'],['configuracion','Configuración'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
+  ['clientes','Clientes'],['cotizaciones','Cotizaciones'],['lealtad','Lealtad'],['resenas','Reseñas'],['mostrador','Ventas de mostrador'],['reportes','Reportes'],['campanas','Beneficios y campañas'],['cupones','Cupones'],['facturas','Facturas'],['descargas','Descargas'],['respaldos','Respaldos'],['operacion','Corte y metas'],['insumos','Insumos'],['ausencias','Ausencias'],['control','Bitácora y respaldos'],['configuracion','Configuración'],['usuarios','Usuarios y roles'],['mi-calendario','Mi calendario']
 ];
 const nombresDia=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const nombreEstilista=id=>estilistas.find(x=>x.id===id)?.nombre??'';
@@ -75,12 +75,12 @@ function recibidas(){
   ]));
 }
 function configurar(){
-  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo();
+  return titulo('Configuración','Preferencias de pago, correo y recordatorios.')+form(selector('Pasarela de tarjetas (por definir)','pasarela',[['elegir','Seleccionar después de comparar tarifas'],['openpay','Openpay'],['mercadopago','Mercado Pago']])+check('Aceptar transferencia bancaria','transferencia',true)+check('Mostrar opción de factura CFDI al comprar','cfdi',cfdiDisponible())+input('Correo remitente de ejemplo','email','email','citas@roldan.example')+check('Enviar confirmación a la clienta','cliente',true)+check('Enviar copia a quien atiende la cita','estilista',true)+check('Enviar recordatorio 24 horas antes','recordatorio',true)+'<a class="text-link" href="../#recordatorio">Ver el correo de recordatorio ↗</a>')+controlesCorreo()+caja('CFDI 4.0','<p>Timbrado real opcional mediante un PAC autorizado. Los folios pueden tener un costo variable. No se conecta al SAT en la demo.</p>',enlace('facturas','Ver facturas ↗'));
 }
 const vistas={
   inicio:dashboard,citas:id=>agenda(sesionAdmin(),id),calendario:()=>calendario(),estilistas:personal,horarios,servicios:tratamientos,productos:inventario,stock:stockTotal,
   pedidos:()=>titulo('Pedidos','Compras en línea y seguimiento de pagos de muestra.')+caja('Pedidos recientes',tablaPedidos()),
-  clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,usuarios:usuariosPanel,campanas:controlCampanas,operacion:()=>operacionSalon('operacion'),insumos:()=>operacionSalon('insumos'),control:()=>operacionSalon('control'),ausencias
+  clientes,cotizaciones:recibidas,lealtad:lealtadAdmin,resenas:resenasAdmin,mostrador,reportes,configuracion:configurar,usuarios:usuariosPanel,campanas:controlCampanas,cupones:gestionCupones,facturas:facturasAdmin,descargas:descargasAdmin,respaldos:respaldosAdmin,operacion:()=>operacionSalon('operacion'),insumos:()=>operacionSalon('insumos'),control:()=>operacionSalon('control'),ausencias
 };
 function render(enfocar=false){
   const [solicitada,id]=location.hash.slice(1).split('/'), cuenta=sesionAdmin();
@@ -88,11 +88,15 @@ function render(enfocar=false){
   document.querySelector('#rol').textContent=cuenta?rolesPanel[cuenta.rol]+' · '+cuenta.nombre:'ACCESO AL PANEL';
   document.querySelector('[data-salir]').hidden=!cuenta;
   document.querySelector('[data-busqueda-rapida]').hidden=!cuenta;
-  document.querySelector('#menu-panel').innerHTML=rutas.filter(([r])=>puedeAbrir(cuenta,r)&&(r!=='mi-calendario'||cuenta.rol==='estilista')).map(([r,t])=>`<a href="#${r}" ${r===ruta?'aria-current="page"':''}>${t}</a>`).join('');
+  document.querySelector('#menu-panel').innerHTML=rutas.filter(([r])=>puedeAbrir(cuenta,r)&&(r!=='mi-calendario'||cuenta.rol==='estilista')&&(r!=='descargas'||cuenta.rol==='administracion')).map(([r,t])=>`<a href="#${r}" ${r===ruta?'aria-current="page"':''}>${t}</a>`).join('');
   if(!cuenta)main.innerHTML=accesoPanel();
   else if(!puedeAbrir(cuenta,ruta,id))main.innerHTML=titulo('Acceso no disponible','Tu rol no tiene acceso a esta sección.')+enlace(inicioPanel[cuenta.rol],'Volver a mi panel ↗');
   else if(ruta==='mi-calendario')main.innerHTML=calendario(cuenta.estilista??(estilistas.some(e=>e.id===id)?id:null));
   else main.innerHTML=(Object.hasOwn(vistas,ruta)?vistas[ruta]:dashboard)(id);
+  if(cuenta){
+    revisarRespaldos();
+    if(puedeAbrir(cuenta,ruta,id)&&tipoDeRuta[ruta])main.insertAdjacentHTML('beforeend',botonDescarga(tipoDeRuta[ruta]));
+  }
   estadoConexion();
   if(enfocar){const h=main.querySelector('h1');h.setAttribute('tabindex','-1');h.focus({preventScroll:true});window.scrollTo(0,0);}
 }
@@ -103,6 +107,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-salir]')){escribirSesion('sesion-admin',null);aviso('');if(location.hash==='#ingresar')render(true);else location.hash='ingresar';return;}
   const perfil=e.target.closest('[data-perfil]');
   if(perfil){const c=cuentasPanel.find(x=>x.id===perfil.dataset.perfil), f=document.querySelector('[data-form=ingreso]');f.elements.correo.value=c.email;f.elements.password.value=clavePublica;f.querySelector('button').focus();return;}
+  const baja=e.target.closest('[data-baja-cupon]');if(baja){bajaCupon(baja.dataset.bajaCupon);return;}
   if(e.target.closest('[data-demo]'))aviso();
   if(e.target.closest('[data-validar-referido]')&&sesionAdmin()?.rol==='administracion'){
     const estado=negocioDemo(), r=estado.referidos.find(x=>x.estado==='Pendiente');
@@ -120,7 +125,7 @@ document.addEventListener('change',e=>{
   if(t.name==='dia_corte'&&t.value){corteDia=t.value;render();document.querySelector('[name=dia_corte]').focus();return;}
   if(t.form?.id==='filtros-stock'){filtrarListado(t.form);return;}
   if(t.name==='horario'){location.hash='horarios/'+t.value;return;}
-  if(['persona','modo','fecha'].includes(t.name)){
+  if(!t.form&&['persona','modo','fecha'].includes(t.name)){
     if(t.name==='persona')persona=t.value;
     if(t.name==='modo')modo=t.value;
     if(t.name==='fecha'&&t.value)fecha=t.value;
@@ -144,13 +149,17 @@ document.addEventListener('submit',e=>{
   if(f.dataset.form==='ingreso'){ingresarPanel(f);return;}
   if(!sesionAdmin())return;
   if(f.elements.cfdi&&puedeAbrir(sesionAdmin(),'configuracion'))guardarPestana('cfdi',f.elements.cfdi.checked);
+  if(f.dataset.form==='factura'){emitirFactura(f,true);return;}
+  if(f.dataset.form==='cancelar-factura'){cancelarFactura(f);return;}
+  if(['respaldo-config','restaurar-copia'].includes(f.dataset.form)){gestionarRespaldo(f);return;}
+  if(f.dataset.form==='cupon-admin'){guardarCuponAdmin(f);return;}
   if(f.dataset.form==='negocio'){accionNegocio(f);return;}
   if(f.dataset.form==='usuario'){guardarUsuarioPanel(f);return;}
   if(f.dataset.form==='venta'&&puedeAbrir(sesionAdmin(),'mostrador')){registrarVenta(f);return;}
   if(f.elements.monto?.required&&Number(f.elements.monto.value)>Number(f.elements.precio.value)){aviso('El anticipo no puede superar el precio del producto.');f.elements.monto.focus();return;}
   aviso();
 });
-window.addEventListener('hashchange',()=>{limpiarFoto();aviso('');render(true);});
+window.addEventListener('hashchange',()=>{limpiarFoto();aviso('');transitarVista(()=>render(true));});
 function cambiarRed(){
   const ruta=location.hash.slice(1).split('/')[0];
   if(puedeAbrir(sesionAdmin(),'mostrador'))simularSync();

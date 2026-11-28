@@ -18,10 +18,10 @@ function agendar(id){
   if(paso===1)cuerpo=opcionesCita('estilista',estilistas.filter(x=>x.tipo===s.tipo&&diasCita.some(dia=>horasLibres(x,s,dia).length)).map(x=>[x.id,x.nombre,x.tipo]));
   if(paso===2)cuerpo=opcionesCita('dia',diasCita.filter(dia=>horasLibres(e,s,dia).length).map(dia=>[fechaClave(dia),fechaTexto(dia),'']));
   if(paso===3)cuerpo=opcionesCita('hora',horasLibres(e,s,d).map(hora=>[hora,hora+' h','']));
-  if(paso===4)cuerpo=contacto('reserva','Ver confirmación de muestra →');
+  if(paso===4)cuerpo=contacto('reserva','Ver confirmación de muestra →',codigoCupon(reserva.datos?.cupon)+'<p class="note">Anticipo de ejemplo: '+monedaExacta(anticipoCita(s))+'. No se realiza ningún cobro.</p>');
   if(paso===5)cuerpo=`<div class="note">Cita de muestra. No se guardó ni se enviaron correos.</div><article class="card email stack"><span class="eyebrow">VISTA PREVIA DEL CORREO</span><p><strong>Para:</strong> ${escapar(datos.correo)}<br><strong>Copia para:</strong> ${e.nombre} · ${e.email}<br><strong>Asunto:</strong> Confirmación de cita · Roldan Salones</p><h2>¡Gracias, ${escapar(datos.nombre)}!</h2><dl><dt>Servicio</dt><dd>${s.nombre}</dd><dt>Estilista</dt><dd>${e.nombre}</dd><dt>Fecha y hora</dt><dd>${fechaTexto(d)} · ${h} h</dd><dt>Duración estimada</dt><dd>${s.minutos} minutos</dd><dt>Dirección</dt><dd>Av. Jardín Rosa 124, Col. Del Valle, CDMX (de muestra)</dd></dl></article><a class="button" href="#inicio">Volver al inicio</a>`;
   if(paso>=1&&paso<=3)cuerpo+=(cuerpo.includes('data-paso=')?'':'<p class="note">No hay horarios en este momento.</p>')+'<a class="button secondary" href="#espera">No encuentro horario · Lista de espera</a>';
-  if(paso===5)cuerpo+=accionesConfirmacion({s,e,d,h});
+  if(paso===5){const p=reserva.precio;cuerpo+=`<div class="card stack"><h2>Detalle de la cita</h2><p>Total ${monedaExacta(p.total)}${p.cupon?` · Cupón ${escapar(p.cupon)}: −${monedaExacta(p.descuento)}`:''}</p><p>Anticipo de muestra ${monedaExacta(p.anticipo)} · saldo ${monedaExacta(p.saldo)}. No se cobró.</p></div>`+accionesConfirmacion({s,e,d,h});}
   const resumen=[s?.nombre,e?.nombre,d&&fechaTexto(d),h&&h+' h'].filter(Boolean).join(' · ');
   return pagina(`<div class="flow"><p class="eyebrow">AGENDA EN LÍNEA · PASO ${paso+1} DE 6 · ${pasosCita[paso]}</p><progress max="6" value="${paso+1}" aria-label="Progreso de la cita"></progress>${encabezado('RESERVA DE MUESTRA',titulos[paso],resumen)}<div class="stack">${cuerpo}</div>${paso>0&&paso<5?'<button class="secondary back" data-paso="atras">← Regresar</button>':''}</div>`);
 }
@@ -42,9 +42,19 @@ function pasoCita(accion,valor){
   }
   render({enfocar:true});
 }
+const anticipoCita=s=>s.id==='color'?150:s.id==='acrilico'?100:0;
 function reservar(f){
   if(!navigator.onLine){render({enfocar:true});return;}
-  reserva.datos=Object.fromEntries(new FormData(f));
+  const datos=Object.fromEntries(new FormData(f)), identidad=datos.correo.trim().toLowerCase();
+  if(!f.elements.legal.checked)return;
+  const c=evaluarCupon(datos.cupon,'servicio',reserva.s.precio,identidad,reserva.canje??null);
+  if(c.error){aviso(c.error);f.elements.cupon.focus();return;}
+  const canje=usarCupon(c,identidad,reserva.canje??null);
+  if(!canje){aviso('No pudimos guardar el canje de muestra.');return;}
+  reserva.canje=c.codigo?canje:null;
+  reserva.datos=datos;
+  const total=centavos(reserva.s.precio-c.descuento), anticipo=Math.max(0,centavos(anticipoCita(reserva.s)-c.descuento));
+  reserva.precio={total,anticipo,saldo:centavos(total-anticipo),cupon:c.codigo,descuento:c.descuento};
   reserva.paso=5;
   render({enfocar:true});
 }

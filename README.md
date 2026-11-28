@@ -8,3 +8,5 @@ Estilos: [Blanco Apple](https://workemi.github.io/roldan-demo/?tema=a), [Noir Ed
 Después de abrirla con conexión, puedes instalarla desde **Administración → Ventas de mostrador**. Los tickets sin internet y su sincronización son de muestra.
 
 Explora servicios, regalos, promociones y membresías. Las compras, firmas y reportes son simulaciones. WhatsApp usa enlaces `wa.me`, sin API; no se cargan rastreadores ni se envían correos.
+
+La exposición permite recorrer salas y comparar las ilustraciones. Cupones, comprobantes y respaldos son ejemplos; no hay timbrado fiscal ni datos reales.

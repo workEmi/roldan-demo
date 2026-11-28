@@ -1,0 +1,12 @@
+@media print{
+  html,body{background:white!important;color:black!important}
+  body :is(.masthead,.footer,.ayuda-flotante,.toast,.no-imprimir,.rail,.desk-top,form,dialog,button){display:none!important}
+  body:has(.imprimible) :is(main article,main section):not(.imprimible):not(:has(.imprimible)):not(.imprimible *){display:none!important}
+  body:has(.imprimible) h1{display:none}
+  .imprimible,.imprimible *{color:#111!important;background:transparent!important;box-shadow:none!important}
+  .imprimible table{white-space:normal;font-size:10pt}
+  .imprimible .table-scroll{overflow:visible}
+  .imprimible tr{break-inside:avoid}
+  .admin-shell,.desk{display:block!important;margin:0!important}
+  @page{margin:14mm}
+}
