@@ -2,7 +2,7 @@
 
 const base=new URL(self.registration.scope);
 const prefijo='roldan:'+base.pathname+':';
-const cacheNombre=prefijo+'v10';
+const cacheNombre=prefijo+'v11';
 const archivos=[
   'index.html','admin/index.html','style.css','admin/admin.css','datos.js','flujos.js',
   'publico.js','experiencia.js','admin/admin.js','admin/experiencia.js','admin/mostrador.js','pwa.js',

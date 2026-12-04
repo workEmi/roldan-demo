@@ -38,12 +38,13 @@
 <script defer src="contenido.js"></script>
 <script defer src="publico.js"></script>
 <script defer src="asistente.js"></script>
+<script type="module">if (new URLSearchParams(location.search).has("negocio")) import("../demo-personalized.js");</script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="masthead">
   <div class="wrap topbar">
-    <a class="brand" href="#inicio" aria-label="Roldan Salones, inicio"><img src="logo.svg" alt="Roldan Salones"></a>
+    <a class="brand" href="#inicio" data-demo-business aria-label="Roldan Salones, inicio"><img src="logo.svg" alt="Roldan Salones"></a>
     <nav aria-label="Navegación principal">
       <a href="#tienda">Tienda</a><a href="#cotizar">Cotizaciones</a><a href="#mis-citas">Mis citas</a>
       <a href="#galeria">Galería</a><a href="#lealtad">Lealtad</a><a href="#servicios">Servicios</a>
